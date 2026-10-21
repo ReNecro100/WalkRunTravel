@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Страница-1" id="2w5cFyaosR7hxCzx2xDU">
-    <mxGraphModel dx="1414" dy="841" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="964" dy="602" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -33,7 +33,7 @@
         <mxCell id="Q1jCShg4oCAbQNAIy0J9-6" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Добавление остановок" vertex="1">
           <mxGeometry height="60" width="120" x="200" y="220" as="geometry" />
         </mxCell>
-        <mxCell id="Q1jCShg4oCAbQNAIy0J9-10" edge="1" parent="1" source="Q1jCShg4oCAbQNAIy0J9-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;" target="Q1jCShg4oCAbQNAIy0J9-5">
+        <mxCell id="Q1jCShg4oCAbQNAIy0J9-10" edge="1" parent="1" source="Q1jCShg4oCAbQNAIy0J9-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;endArrow=classic;endFill=1;" target="Q1jCShg4oCAbQNAIy0J9-8">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="Q1jCShg4oCAbQNAIy0J9-27" connectable="0" parent="Q1jCShg4oCAbQNAIy0J9-10" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Include" vertex="1">
@@ -72,7 +72,7 @@
         <mxCell id="Q1jCShg4oCAbQNAIy0J9-18" edge="1" parent="1" source="Q1jCShg4oCAbQNAIy0J9-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;" target="Q1jCShg4oCAbQNAIy0J9-11">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="Q1jCShg4oCAbQNAIy0J9-31" connectable="0" parent="Q1jCShg4oCAbQNAIy0J9-18" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Include" vertex="1">
+        <mxCell id="Q1jCShg4oCAbQNAIy0J9-31" connectable="0" parent="Q1jCShg4oCAbQNAIy0J9-18" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Extends" vertex="1">
           <mxGeometry relative="1" x="-0.2395" y="-2" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -103,18 +103,18 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="Q1jCShg4oCAbQNAIy0J9-19" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Планирование мест для посещения" vertex="1">
-          <mxGeometry height="60" width="120" x="440" y="490" as="geometry" />
+          <mxGeometry height="60" width="120" x="440" y="500" as="geometry" />
         </mxCell>
         <mxCell id="Q1jCShg4oCAbQNAIy0J9-21" edge="1" parent="1" source="Q1jCShg4oCAbQNAIy0J9-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;" target="Q1jCShg4oCAbQNAIy0J9-14">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="Q1jCShg4oCAbQNAIy0J9-34" connectable="0" parent="Q1jCShg4oCAbQNAIy0J9-21" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Exntends" vertex="1">
+        <mxCell id="Q1jCShg4oCAbQNAIy0J9-34" connectable="0" parent="Q1jCShg4oCAbQNAIy0J9-21" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Extends" vertex="1">
           <mxGeometry relative="1" x="-0.5429" y="3" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="Q1jCShg4oCAbQNAIy0J9-20" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Нахождение мест для проживания" vertex="1">
-          <mxGeometry height="60" width="120" x="180" y="555" as="geometry" />
+          <mxGeometry height="60" width="120" x="180" y="570" as="geometry" />
         </mxCell>
         <mxCell id="UAUanf92C04IhXulU0fs-2" edge="1" parent="1" source="UAUanf92C04IhXulU0fs-1" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="Q1jCShg4oCAbQNAIy0J9-13">
           <mxGeometry relative="1" as="geometry" />
@@ -148,6 +148,9 @@
         </mxCell>
         <mxCell id="UAUanf92C04IhXulU0fs-7" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="API карт" vertex="1">
           <mxGeometry height="60" width="30" x="20" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="pwgevDYEDN6dqEypBO3o-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Приложение WalkRunTravel" vertex="1">
+          <mxGeometry height="30" width="180" x="270" y="10" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
