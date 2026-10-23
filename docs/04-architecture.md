@@ -1,0 +1,1 @@
+Разберу Clean Architecture, типа теория
