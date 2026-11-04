@@ -1,0 +1,1522 @@
+openapi: 3.1.0
+info:
+  title: Supabase Project API
+  version: 1.0.0
+  description: Auto-generated OpenAPI specification for Supabase backend
+  x-supabase-project: unknown
+  x-generation-timestamp: 2026-11-04T06:59:43.939Z
+servers:
+  - url: http://localhost:54321
+    description: Local Supabase Instance
+security:
+  - apiKey: []
+paths:
+  /rest/v1/chats:
+    get:
+      summary: List chats
+      description: Retrieve rows from the chats table
+      operationId: listChats
+      tags:
+        - chats
+      parameters:
+        - $ref: "#/components/parameters/select"
+        - $ref: "#/components/parameters/order"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+        - $ref: "#/components/parameters/preferCount"
+        - $ref: "#/components/parameters/range"
+      responses:
+        "200":
+          description: List of chats rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Chats"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        select:
+          allowed_roles:
+            - public
+      x-access: read
+    post:
+      summary: Create chats
+      description: Insert a new row into the chats table
+      operationId: createChats
+      tags:
+        - chats
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/ChatsInsert"
+                - type: array
+                  items:
+                    $ref: "#/components/schemas/ChatsInsert"
+      responses:
+        "201":
+          description: Created chats row(s)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Chats"
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/Chats"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        insert:
+          allowed_roles:
+            - authenticated
+            - service_role
+      x-access: write
+    patch:
+      summary: Update chats
+      description: Update rows in the chats table. Use query parameters to filter which rows to update.
+      operationId: updateChats
+      tags:
+        - chats
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatsUpdate"
+      responses:
+        "200":
+          description: Updated chats row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Chats"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        update:
+          allowed_roles:
+            - service_role
+      x-access: write
+    delete:
+      summary: Delete chats
+      description: Delete rows from the chats table. Use query parameters to filter which rows to delete.
+      operationId: deleteChats
+      tags:
+        - chats
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      responses:
+        "200":
+          description: Deleted chats row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Chats"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        delete:
+          allowed_roles:
+            - service_role
+      x-access: write
+  /rest/v1/doneplan:
+    get:
+      summary: List doneplan
+      description: Retrieve rows from the doneplan table
+      operationId: listDoneplan
+      tags:
+        - doneplan
+      parameters:
+        - $ref: "#/components/parameters/select"
+        - $ref: "#/components/parameters/order"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+        - $ref: "#/components/parameters/preferCount"
+        - $ref: "#/components/parameters/range"
+      responses:
+        "200":
+          description: List of doneplan rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doneplan"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        select:
+          allowed_roles: []
+      x-access: none
+    post:
+      summary: Create doneplan
+      description: Insert a new row into the doneplan table
+      operationId: createDoneplan
+      tags:
+        - doneplan
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/DoneplanInsert"
+                - type: array
+                  items:
+                    $ref: "#/components/schemas/DoneplanInsert"
+      responses:
+        "201":
+          description: Created doneplan row(s)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Doneplan"
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/Doneplan"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        insert:
+          allowed_roles: []
+      x-access: none
+    patch:
+      summary: Update doneplan
+      description: Update rows in the doneplan table. Use query parameters to filter which rows to update.
+      operationId: updateDoneplan
+      tags:
+        - doneplan
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoneplanUpdate"
+      responses:
+        "200":
+          description: Updated doneplan row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doneplan"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        update:
+          allowed_roles: []
+      x-access: none
+    delete:
+      summary: Delete doneplan
+      description: Delete rows from the doneplan table. Use query parameters to filter which rows to delete.
+      operationId: deleteDoneplan
+      tags:
+        - doneplan
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      responses:
+        "200":
+          description: Deleted doneplan row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doneplan"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        delete:
+          allowed_roles: []
+      x-access: none
+  /rest/v1/movementtypes:
+    get:
+      summary: List movementtypes
+      description: Retrieve rows from the movementtypes table
+      operationId: listMovementtypes
+      tags:
+        - movementtypes
+      parameters:
+        - $ref: "#/components/parameters/select"
+        - $ref: "#/components/parameters/order"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+        - $ref: "#/components/parameters/preferCount"
+        - $ref: "#/components/parameters/range"
+      responses:
+        "200":
+          description: List of movementtypes rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Movementtypes"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        select:
+          allowed_roles: []
+      x-access: none
+    post:
+      summary: Create movementtypes
+      description: Insert a new row into the movementtypes table
+      operationId: createMovementtypes
+      tags:
+        - movementtypes
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/MovementtypesInsert"
+                - type: array
+                  items:
+                    $ref: "#/components/schemas/MovementtypesInsert"
+      responses:
+        "201":
+          description: Created movementtypes row(s)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Movementtypes"
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/Movementtypes"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        insert:
+          allowed_roles: []
+      x-access: none
+    patch:
+      summary: Update movementtypes
+      description: Update rows in the movementtypes table. Use query parameters to filter which rows to update.
+      operationId: updateMovementtypes
+      tags:
+        - movementtypes
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MovementtypesUpdate"
+      responses:
+        "200":
+          description: Updated movementtypes row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Movementtypes"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        update:
+          allowed_roles: []
+      x-access: none
+    delete:
+      summary: Delete movementtypes
+      description: Delete rows from the movementtypes table. Use query parameters to filter which rows to delete.
+      operationId: deleteMovementtypes
+      tags:
+        - movementtypes
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      responses:
+        "200":
+          description: Deleted movementtypes row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Movementtypes"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        delete:
+          allowed_roles: []
+      x-access: none
+  /rest/v1/plan:
+    get:
+      summary: List plan
+      description: Retrieve rows from the plan table
+      operationId: listPlan
+      tags:
+        - plan
+      parameters:
+        - $ref: "#/components/parameters/select"
+        - $ref: "#/components/parameters/order"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+        - $ref: "#/components/parameters/preferCount"
+        - $ref: "#/components/parameters/range"
+      responses:
+        "200":
+          description: List of plan rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        select:
+          allowed_roles: []
+      x-access: none
+    post:
+      summary: Create plan
+      description: Insert a new row into the plan table
+      operationId: createPlan
+      tags:
+        - plan
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/PlanInsert"
+                - type: array
+                  items:
+                    $ref: "#/components/schemas/PlanInsert"
+      responses:
+        "201":
+          description: Created plan row(s)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Plan"
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/Plan"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        insert:
+          allowed_roles: []
+      x-access: none
+    patch:
+      summary: Update plan
+      description: Update rows in the plan table. Use query parameters to filter which rows to update.
+      operationId: updatePlan
+      tags:
+        - plan
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanUpdate"
+      responses:
+        "200":
+          description: Updated plan row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        update:
+          allowed_roles: []
+      x-access: none
+    delete:
+      summary: Delete plan
+      description: Delete rows from the plan table. Use query parameters to filter which rows to delete.
+      operationId: deletePlan
+      tags:
+        - plan
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      responses:
+        "200":
+          description: Deleted plan row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        delete:
+          allowed_roles: []
+      x-access: none
+  /rest/v1/profiles:
+    get:
+      summary: List profiles
+      description: Retrieve rows from the profiles table
+      operationId: listProfiles
+      tags:
+        - profiles
+      parameters:
+        - $ref: "#/components/parameters/select"
+        - $ref: "#/components/parameters/order"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+        - $ref: "#/components/parameters/preferCount"
+        - $ref: "#/components/parameters/range"
+      responses:
+        "200":
+          description: List of profiles rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Profiles"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        select:
+          allowed_roles: []
+      x-access: none
+    post:
+      summary: Create profiles
+      description: Insert a new row into the profiles table
+      operationId: createProfiles
+      tags:
+        - profiles
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/ProfilesInsert"
+                - type: array
+                  items:
+                    $ref: "#/components/schemas/ProfilesInsert"
+      responses:
+        "201":
+          description: Created profiles row(s)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Profiles"
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/Profiles"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        insert:
+          allowed_roles: []
+      x-access: none
+    patch:
+      summary: Update profiles
+      description: Update rows in the profiles table. Use query parameters to filter which rows to update.
+      operationId: updateProfiles
+      tags:
+        - profiles
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfilesUpdate"
+      responses:
+        "200":
+          description: Updated profiles row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Profiles"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        update:
+          allowed_roles: []
+      x-access: none
+    delete:
+      summary: Delete profiles
+      description: Delete rows from the profiles table. Use query parameters to filter which rows to delete.
+      operationId: deleteProfiles
+      tags:
+        - profiles
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      responses:
+        "200":
+          description: Deleted profiles row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Profiles"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        delete:
+          allowed_roles: []
+      x-access: none
+  /rest/v1/routes:
+    get:
+      summary: List routes
+      description: Retrieve rows from the routes table
+      operationId: listRoutes
+      tags:
+        - routes
+      parameters:
+        - $ref: "#/components/parameters/select"
+        - $ref: "#/components/parameters/order"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+        - $ref: "#/components/parameters/preferCount"
+        - $ref: "#/components/parameters/range"
+      responses:
+        "200":
+          description: List of routes rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Routes"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        select:
+          allowed_roles: []
+      x-access: none
+    post:
+      summary: Create routes
+      description: Insert a new row into the routes table
+      operationId: createRoutes
+      tags:
+        - routes
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/RoutesInsert"
+                - type: array
+                  items:
+                    $ref: "#/components/schemas/RoutesInsert"
+      responses:
+        "201":
+          description: Created routes row(s)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Routes"
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/Routes"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        insert:
+          allowed_roles: []
+      x-access: none
+    patch:
+      summary: Update routes
+      description: Update rows in the routes table. Use query parameters to filter which rows to update.
+      operationId: updateRoutes
+      tags:
+        - routes
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoutesUpdate"
+      responses:
+        "200":
+          description: Updated routes row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Routes"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        update:
+          allowed_roles: []
+      x-access: none
+    delete:
+      summary: Delete routes
+      description: Delete rows from the routes table. Use query parameters to filter which rows to delete.
+      operationId: deleteRoutes
+      tags:
+        - routes
+      parameters:
+        - $ref: "#/components/parameters/preferReturn"
+      responses:
+        "200":
+          description: Deleted routes row(s)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Routes"
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      security:
+        - apiKey: []
+          bearerAuth: []
+      x-supabase-rls:
+        enabled: true
+        delete:
+          allowed_roles: []
+      x-access: none
+components:
+  schemas:
+    Chats:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        profile_id:
+          type:
+            - integer
+            - "null"
+          format: int64
+        sent_at:
+          type: string
+          format: date-time
+        message:
+          type:
+            - string
+            - "null"
+      x-supabase-table: chats
+      x-supabase-rls: true
+    ChatsInsert:
+      type: object
+      properties:
+        profile_id:
+          type:
+            - integer
+            - "null"
+          format: int64
+        sent_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        message:
+          type:
+            - string
+            - "null"
+    ChatsUpdate:
+      type: object
+      properties:
+        profile_id:
+          type:
+            - integer
+            - "null"
+          format: int64
+        sent_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        message:
+          type:
+            - string
+            - "null"
+    Doneplan:
+      type: object
+      properties:
+        profile_id:
+          type: integer
+          format: int64
+        plan_id:
+          type: integer
+          format: int64
+        finished_at:
+          type: string
+          format: date-time
+      required:
+        - plan_id
+      x-supabase-table: doneplan
+      x-supabase-rls: true
+    DoneplanInsert:
+      type: object
+      properties:
+        plan_id:
+          type: integer
+          format: int64
+        finished_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+      required:
+        - plan_id
+    DoneplanUpdate:
+      type: object
+      properties:
+        finished_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+    Movementtypes:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+      required:
+        - name
+      x-supabase-table: movementtypes
+      x-supabase-rls: true
+    MovementtypesInsert:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+        - name
+    MovementtypesUpdate:
+      type: object
+      properties:
+        name:
+          type:
+            - string
+            - "null"
+    Plan:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        day:
+          type:
+            - integer
+            - "null"
+          format: int32
+        distance:
+          type:
+            - number
+            - "null"
+          format: float
+      x-supabase-table: plan
+      x-supabase-rls: true
+    PlanInsert:
+      type: object
+      properties:
+        day:
+          type:
+            - integer
+            - "null"
+          format: int32
+        distance:
+          type:
+            - number
+            - "null"
+          format: float
+    PlanUpdate:
+      type: object
+      properties:
+        day:
+          type:
+            - integer
+            - "null"
+          format: int32
+        distance:
+          type:
+            - number
+            - "null"
+          format: float
+    Profiles:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+        name:
+          type:
+            - string
+            - "null"
+        surname:
+          type:
+            - string
+            - "null"
+        yandex_id:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+      x-supabase-table: profiles
+      x-supabase-rls: true
+    ProfilesInsert:
+      type: object
+      properties:
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        name:
+          type:
+            - string
+            - "null"
+        surname:
+          type:
+            - string
+            - "null"
+        yandex_id:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+    ProfilesUpdate:
+      type: object
+      properties:
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        name:
+          type:
+            - string
+            - "null"
+        surname:
+          type:
+            - string
+            - "null"
+        yandex_id:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+    Routes:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        time:
+          type: integer
+          format: int64
+        distance:
+          type:
+            - number
+            - "null"
+          format: float
+        started_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        movement_type_id:
+          type:
+            - integer
+            - "null"
+          format: int32
+        profile_id:
+          type:
+            - integer
+            - "null"
+          format: int64
+        path:
+          type:
+            - string
+            - "null"
+          x-postgres-type: geometry
+          x-postgres-unknown: true
+      required:
+        - time
+      x-supabase-table: routes
+      x-supabase-rls: true
+    RoutesInsert:
+      type: object
+      properties:
+        time:
+          type: integer
+          format: int64
+        distance:
+          type:
+            - number
+            - "null"
+          format: float
+        started_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        movement_type_id:
+          type:
+            - integer
+            - "null"
+          format: int32
+        profile_id:
+          type:
+            - integer
+            - "null"
+          format: int64
+        path:
+          type:
+            - string
+            - "null"
+          x-postgres-type: geometry
+          x-postgres-unknown: true
+      required:
+        - time
+    RoutesUpdate:
+      type: object
+      properties:
+        time:
+          type:
+            - integer
+            - "null"
+          format: int64
+        distance:
+          type:
+            - number
+            - "null"
+          format: float
+        started_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        movement_type_id:
+          type:
+            - integer
+            - "null"
+          format: int32
+        profile_id:
+          type:
+            - integer
+            - "null"
+          format: int64
+        path:
+          type:
+            - string
+            - "null"
+          x-postgres-type: geometry
+          x-postgres-unknown: true
+    PostgrestError:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Error message
+        details:
+          type:
+            - string
+            - "null"
+          description: Additional error details
+        hint:
+          type:
+            - string
+            - "null"
+          description: Hint for resolving the error
+        code:
+          type: string
+          description: PostgreSQL error code
+      required:
+        - message
+  parameters:
+    select:
+      name: select
+      in: query
+      description: Columns to return. Use * for all columns.
+      required: false
+      schema:
+        type: string
+      example: id,name,created_at
+    order:
+      name: order
+      in: query
+      description: Column(s) to order by. Use .asc or .desc suffix.
+      required: false
+      schema:
+        type: string
+      example: created_at.desc
+    limit:
+      name: limit
+      in: query
+      description: Maximum number of rows to return.
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+      example: 10
+    offset:
+      name: offset
+      in: query
+      description: Number of rows to skip.
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+      example: 0
+    preferReturn:
+      name: Prefer
+      in: header
+      description: Return preference for mutations.
+      required: false
+      schema:
+        type: string
+        enum:
+          - return=minimal
+          - return=representation
+          - return=headers-only
+      example: return=representation
+    preferCount:
+      name: Prefer
+      in: header
+      description: Count preference for queries.
+      required: false
+      schema:
+        type: string
+        enum:
+          - count=none
+          - count=exact
+          - count=planned
+          - count=estimated
+      example: count=exact
+    range:
+      name: Range
+      in: header
+      description: Request a specific range of rows.
+      required: false
+      schema:
+        type: string
+      example: 0-9
+    rangeUnit:
+      name: Range-Unit
+      in: header
+      description: Unit for range header.
+      required: false
+      schema:
+        type: string
+      example: items
+    onConflict:
+      name: on_conflict
+      in: query
+      description: Column(s) to use for upsert conflict resolution.
+      required: false
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Bad Request - Invalid parameters or malformed request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PostgrestError"
+    Unauthorized:
+      description: Unauthorized - Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PostgrestError"
+    Forbidden:
+      description: Forbidden - Insufficient permissions (RLS policy violation)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PostgrestError"
+    NotFound:
+      description: Not Found - Resource does not exist
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PostgrestError"
+    Conflict:
+      description: Conflict - Resource already exists or constraint violation
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PostgrestError"
+    UnprocessableEntity:
+      description: Unprocessable Entity - Validation error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PostgrestError"
+    InternalServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PostgrestError"
+    NoContent:
+      description: No Content - Successful operation with no response body
+    Created:
+      description: Created - Resource successfully created
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: apikey
+      description: Supabase anonymous or service role API key. Include this header in all requests.
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase Auth JWT token. Obtained after user authentication. Use for authenticated requests.
+tags:
+  - name: chats
+    description: Operations on chats table (RLS enabled)
+  - name: doneplan
+    description: Operations on doneplan table (RLS enabled)
+  - name: movementtypes
+    description: Operations on movementtypes table (RLS enabled)
+  - name: plan
+    description: Operations on plan table (RLS enabled)
+  - name: profiles
+    description: Operations on profiles table (RLS enabled)
+  - name: routes
+    description: Operations on routes table (RLS enabled)
