@@ -1,0 +1,21 @@
+$kind: http-request
+description: ""
+url: https://vxeebguionfbwpvcpqjq.supabase.co/functions/v1/generate-response
+method: POST
+headers:
+  Authorization: "{{bearer_token_0ti5}}"
+  apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8
+  Content-Type: application/json
+body:
+  type: json
+  content: '"sdfsd"'
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Should return 400 for empty messages\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });"
+    language: text/javascript
+examples: .resources/GigachatAPITestEmpty.resources/examples
+order: 4000

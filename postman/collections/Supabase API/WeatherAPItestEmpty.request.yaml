@@ -1,0 +1,32 @@
+$kind: http-request
+description: |-
+  Generated from cURL: curl -L -X POST 'https://vxeebguionfbwpvcpqjq.supabase.co/functions/v1/get-weather?lat=55&lon=41' \
+    -H 'Authorization: {{bearer_token_0ti5}}' \
+    -H 'apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8' \
+    -H 'Content-Type: application/json'
+url: https://vxeebguionfbwpvcpqjq.supabase.co/functions/v1/get-weather
+method: POST
+headers:
+  Authorization: "{{bearer_token_0ti5}}"
+  apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8
+  Content-Type: application/json
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Should return 400 without coordinates\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Error message is correct\", function () {\r
+
+      \    var jsonData = pm.response.json();\r
+
+      \    pm.expect(jsonData.error).to.include(\"обязательны\");\r
+
+      });"
+    language: text/javascript
+examples: .resources/WeatherAPItestEmpty.resources/examples
+order: 1000

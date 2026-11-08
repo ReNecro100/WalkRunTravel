@@ -1,0 +1,4 @@
+name: Supabase API
+values:
+  - key: baseUrl
+    value: 'https://vxeebguionfbwpvcpqjq.supabase.co'

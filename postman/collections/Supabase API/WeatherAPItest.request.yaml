@@ -1,0 +1,48 @@
+$kind: http-request
+description: |-
+  Generated from cURL: curl -L -X POST 'https://vxeebguionfbwpvcpqjq.supabase.co/functions/v1/get-weather?lat=55&lon=41' \
+    -H 'Authorization: {{bearer_token_0ti5}}' \
+    -H 'apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8' \
+    -H 'Content-Type: application/json'
+url: https://vxeebguionfbwpvcpqjq.supabase.co/functions/v1/get-weather?lat=55&lon=41
+method: POST
+headers:
+  Authorization: "{{bearer_token_0ti5}}"
+  apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8
+  Content-Type: application/json
+queryParams:
+  lat: "55"
+  lon: "41"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response has temperature\", function () {\r
+
+      \    var jsonData = pm.response.json();\r
+
+      \    pm.expect(jsonData).to.have.property(\"temp_c\");\r
+
+      \    pm.expect(jsonData.temp_c).to.be.a('number');\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response has all required fields\", function () {\r
+
+      \    var jsonData = pm.response.json();\r
+
+      \    pm.expect(jsonData).to.have.all.keys('location', 'temp_c',
+      'condition', 'icon', 'wind_kph', 'humidity', 'forecast');\r
+
+      });"
+    language: text/javascript
+examples: .resources/WeatherAPItest.resources/examples
+order: 2000

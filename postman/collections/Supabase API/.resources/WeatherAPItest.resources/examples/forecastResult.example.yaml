@@ -1,0 +1,171 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/functions/v1/get-weather?lat=55&lon=41"
+  method: POST
+  headers:
+    Authorization: "{{bearer_token_0ti5}}"
+    apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8
+    Content-Type: application/json
+  queryParams:
+    lat: "55"
+    lon: "41"
+response:
+  statusCode: 200
+  statusText: ""
+  headers:
+    :status: "200"
+    date: Sat, 07 Nov 2026 10:40:36 GMT
+    content-type: application/json
+    content-length: "607"
+    cf-ray: a56bb87fc83bf10d-DME
+    cf-cache-status: DYNAMIC
+    access-control-allow-origin: "*"
+    content-encoding: gzip
+    server: cloudflare
+    vary: Accept-Encoding
+    access-control-allow-headers: authorization, x-client-info, apikey, content-type
+    endpoint-load-metrics: application_utilization:11,named_metrics.queue_depth:11
+    sb-gateway-version: "1"
+    sb-project-ref: vxeebguionfbwpvcpqjq
+    sb-request-id: 01a1b598-8bea-7c77-9384-d4942c47bd79
+    x-deno-execution-id: 1951f842-a42b-48e4-a6bd-dc07442ce0df
+    x-envoy-upstream-service-time: "641"
+    x-sb-edge-region: eu-central-1
+    x-served-by: supabase-edge-runtime
+    strict-transport-security: max-age=31536000; includeSubDomains; preload
+    set-cookie: __cf_bm=pBFgizOEaNx9Kv0iP.KMQaHVIzo06ZUTsr4gkkxFouk-1794048035.8065076-1.0.1.1-qgLNWcA3uQTMtrqP6mcoz15AGXAlm_EMVdmNd3cJfWparM6ShkPVnnEOpy8Wx2mpYEpBRGXuWsLKCoXKq0kZCh0V1L68q1p8jgDhpfXfEmQoOc.oeyBgHeLpD7mILqYg; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=supabase.co; Expires=Sat, 07 Nov 2026 11:10:36 GMT
+    alt-svc: h3=":443"; ma=86400
+  body:
+    type: json
+    content: |-
+      {
+        "location": "Polukhtinskiye Dvoriki",
+        "temp_c": 1.5,
+        "condition": "Местами дождь поблизости",
+        "icon": "//cdn.weatherapi.com/weather/64x64/day/176.png",
+        "wind_kph": 13.3,
+        "humidity": 60,
+        "forecast": [
+          {
+            "time": "2026-11-07 00:00",
+            "temp_c": -0.2,
+            "condition": "Слабый снегопад"
+          },
+          {
+            "time": "2026-11-07 01:00",
+            "temp_c": -1.1,
+            "condition": "Переменная облачность"
+          },
+          {
+            "time": "2026-11-07 02:00",
+            "temp_c": -1.2,
+            "condition": "Облачно"
+          },
+          {
+            "time": "2026-11-07 03:00",
+            "temp_c": -0.4,
+            "condition": "Слабый ледяной дождь"
+          },
+          {
+            "time": "2026-11-07 04:00",
+            "temp_c": -1.2,
+            "condition": "Облачно"
+          },
+          {
+            "time": "2026-11-07 05:00",
+            "temp_c": -1.6,
+            "condition": "Облачно"
+          },
+          {
+            "time": "2026-11-07 06:00",
+            "temp_c": -0.7,
+            "condition": "Слабый ледяной дождь"
+          },
+          {
+            "time": "2026-11-07 07:00",
+            "temp_c": 0,
+            "condition": "Слабый снегопад"
+          },
+          {
+            "time": "2026-11-07 08:00",
+            "temp_c": -0.1,
+            "condition": "Слабые снегопады"
+          },
+          {
+            "time": "2026-11-07 09:00",
+            "temp_c": 0.1,
+            "condition": "Слабый ледяной дождь"
+          },
+          {
+            "time": "2026-11-07 10:00",
+            "temp_c": 0.4,
+            "condition": "Слабые снегопады"
+          },
+          {
+            "time": "2026-11-07 11:00",
+            "temp_c": 1.1,
+            "condition": "Слабый снегопад"
+          },
+          {
+            "time": "2026-11-07 12:00",
+            "temp_c": 1,
+            "condition": "Слабые снегопады"
+          },
+          {
+            "time": "2026-11-07 13:00",
+            "temp_c": 1.5,
+            "condition": "Местами дождь поблизости"
+          },
+          {
+            "time": "2026-11-07 14:00",
+            "temp_c": 1.6,
+            "condition": "Местами дождь поблизости"
+          },
+          {
+            "time": "2026-11-07 15:00",
+            "temp_c": 1,
+            "condition": "Пасмурно"
+          },
+          {
+            "time": "2026-11-07 16:00",
+            "temp_c": 0.3,
+            "condition": "Слабый ледяной дождь"
+          },
+          {
+            "time": "2026-11-07 17:00",
+            "temp_c": -0.2,
+            "condition": "Слабый ледяной дождь"
+          },
+          {
+            "time": "2026-11-07 18:00",
+            "temp_c": -0.8,
+            "condition": "Облачно"
+          },
+          {
+            "time": "2026-11-07 19:00",
+            "temp_c": -2.2,
+            "condition": "Переменная облачность"
+          },
+          {
+            "time": "2026-11-07 20:00",
+            "temp_c": -2.1,
+            "condition": "Пасмурно"
+          },
+          {
+            "time": "2026-11-07 21:00",
+            "temp_c": -1.2,
+            "condition": "Пасмурно"
+          },
+          {
+            "time": "2026-11-07 22:00",
+            "temp_c": -1.1,
+            "condition": "Пасмурно"
+          },
+          {
+            "time": "2026-11-07 23:00",
+            "temp_c": -1.4,
+            "condition": "Пасмурно"
+          }
+        ]
+      }
+order: 1000

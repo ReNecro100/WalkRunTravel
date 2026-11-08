@@ -1,0 +1,57 @@
+$kind: http-example
+request:
+  url: https://vxeebguionfbwpvcpqjq.supabase.co/functions/v1/generate-response
+  method: POST
+  headers:
+    Authorization: "{{bearer_token_0ti5}}"
+    apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8
+    Content-Type: application/json
+  body:
+    type: json
+    content: "{\r
+
+      \  \"messages\": [\r
+
+      \    {\r
+
+      \      \"role\": \"user\",\r
+
+      \      \"content\": \"Привет! Куда можно сходить погулять в Нижнем Новгороде?\"\r
+
+      \    }\r
+
+      \  ]\r
+
+      }"
+response:
+  statusCode: 200
+  statusText: ""
+  headers:
+    :status: "200"
+    date: Sun, 08 Nov 2026 08:09:00 GMT
+    content-type: application/json
+    content-length: "271"
+    cf-ray: a57317cc7d2ab49e-HEL
+    cf-cache-status: DYNAMIC
+    access-control-allow-origin: "*"
+    content-encoding: gzip
+    server: cloudflare
+    vary: Accept-Encoding
+    access-control-allow-headers: authorization, x-client-info, apikey, content-type
+    endpoint-load-metrics: application_utilization:4,named_metrics.queue_depth:4
+    sb-gateway-version: "1"
+    sb-project-ref: vxeebguionfbwpvcpqjq
+    sb-request-id: 01a1ba34-1bd1-7d3d-9ab3-9ab9dc70a834
+    x-deno-execution-id: cd7f83ec-3b33-4f81-bf4b-f5c04043a26d
+    x-sb-edge-region: eu-central-1
+    x-served-by: supabase-edge-runtime
+    strict-transport-security: max-age=31536000; includeSubDomains; preload
+    set-cookie: __cf_bm=FLlrF9yKGFqZayxow0ye1ospk19xS0A2h3kYwCXOGAw-1794125339.5925057-1.0.1.1-MtNT66.Wt8yakufnzBjKdFm0WqmvjknBGPwm4hErETdgoh2ylkR7Fpu9un2Z.EQTwvNdo4nRDnag4Lhhufgkwp49.cTZWT2xnqxRc4Ez4H2PxS6.FEnNwEe4b1VhKQY5; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=supabase.co; Expires=Sun, 08 Nov 2026 08:39:00 GMT
+    alt-svc: h3=":443"; ma=86400
+  body:
+    type: json
+    content: |-
+      {
+        "reply": "Привет! В Нижнем Новгороде стоит посетить набережную Оки, парк Горького, Чкаловскую лестницу и кремль. Эти места отлично подходят для прогулок."
+      }
+order: 1000

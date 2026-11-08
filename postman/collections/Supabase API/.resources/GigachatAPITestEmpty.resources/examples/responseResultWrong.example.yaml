@@ -1,0 +1,44 @@
+$kind: http-example
+request:
+  url: https://vxeebguionfbwpvcpqjq.supabase.co/functions/v1/generate-response
+  method: POST
+  headers:
+    Authorization: "{{bearer_token_0ti5}}"
+    apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8
+    Content-Type: application/json
+  body:
+    type: json
+    content: '"sdfsd"'
+response:
+  statusCode: 400
+  statusText: ""
+  headers:
+    :status: "400"
+    date: Sun, 08 Nov 2026 10:03:02 GMT
+    content-type: application/json
+    content-length: "123"
+    cf-ray: a573bed8dd8e0de5-HEL
+    cf-cache-status: DYNAMIC
+    access-control-allow-origin: "*"
+    content-encoding: gzip
+    server: cloudflare
+    vary: Accept-Encoding
+    access-control-allow-headers: authorization, x-client-info, apikey, content-type
+    endpoint-load-metrics: application_utilization:0,named_metrics.queue_depth:0
+    sb-gateway-version: "1"
+    sb-project-ref: vxeebguionfbwpvcpqjq
+    sb-request-id: 01a1ba9c-8390-723c-8abd-24b44ed0387a
+    x-deno-execution-id: 26113342-4a32-4270-aacd-33b35ab43c82
+    x-envoy-upstream-service-time: "69"
+    x-sb-edge-region: eu-central-1
+    x-served-by: supabase-edge-runtime
+    strict-transport-security: max-age=31536000; includeSubDomains; preload
+    set-cookie: __cf_bm=o5jnRE9wcYgseiSYAfwqxLuJwrnDxMzB_KmQriW7Hl8-1794132181.8963509-1.0.1.1-avMC92Og95YK3_LBApHNZnmMEA_wDSRPoIgvnzeAnP7K6N2QsR3o85rtNDA6CPrXV.nKUQqNoy9Fw9RDBDL_EXNO_cgKI4xDpeN07rJU0fVRotyhPM2.3tLgcLAhQSP4; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=supabase.co; Expires=Sun, 08 Nov 2026 10:33:02 GMT
+    alt-svc: h3=":443"; ma=86400
+  body:
+    type: json
+    content: |-
+      {
+        "error": "Параметр messages обязателен и должен быть массивом"
+      }
+order: 1000

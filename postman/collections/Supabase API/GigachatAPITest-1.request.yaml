@@ -1,0 +1,47 @@
+$kind: http-request
+name: GigachatAPITest
+description: ""
+url: https://vxeebguionfbwpvcpqjq.supabase.co/functions/v1/generate-response
+method: POST
+headers:
+  Authorization: "{{bearer_token_0ti5}}"
+  apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\r
+
+    \  \"messages\": [\r
+
+    \    {\r
+
+    \      \"role\": \"user\",\r
+
+    \      \"content\": \"Привет! Куда можно сходить погулять в Нижнем
+    Новгороде?\"\r
+
+    \    }\r
+
+    \  ]\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response has reply\", function () {\r
+
+      \    var jsonData = pm.response.json();\r
+
+      \    pm.expect(jsonData).to.have.property(\"reply\");\r
+
+      });"
+    language: text/javascript
+examples: .resources/GigachatAPITest-1.resources/examples
+order: 3711

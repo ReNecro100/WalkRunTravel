@@ -1,0 +1,57 @@
+$kind: http-example
+request:
+  url: https://vxeebguionfbwpvcpqjq.supabase.co/functions/v1/generate-response
+  method: POST
+  headers:
+    Authorization: "{{bearer_token_0ti5}}"
+    apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8
+    Content-Type: application/json
+  body:
+    type: json
+    content: "{\r
+
+      \  \"messages\": [\r
+
+      \    {\r
+
+      \      \"role\": \"user\",\r
+
+      \      \"content\": \"Привет! Куда можно сходить погулять в Нижнем Новгороде?\"\r
+
+      \    }\r
+
+      \  ]\r
+
+      }"
+response:
+  statusCode: 200
+  statusText: ""
+  headers:
+    :status: "200"
+    date: Sun, 08 Nov 2026 09:34:54 GMT
+    content-type: application/json
+    content-length: "265"
+    cf-ray: a57395a1ba5e3f3c-HEL
+    cf-cache-status: DYNAMIC
+    access-control-allow-origin: "*"
+    content-encoding: gzip
+    server: cloudflare
+    vary: Accept-Encoding
+    access-control-allow-headers: authorization, x-client-info, apikey, content-type
+    endpoint-load-metrics: application_utilization:2,named_metrics.queue_depth:2
+    sb-gateway-version: "1"
+    sb-project-ref: vxeebguionfbwpvcpqjq
+    sb-request-id: 01a1ba82-c11c-7876-9e51-1a14f425c8ea
+    x-deno-execution-id: 5a9d2736-3048-42f0-b811-96f515c90bd0
+    x-sb-edge-region: eu-central-1
+    x-served-by: supabase-edge-runtime
+    strict-transport-security: max-age=31536000; includeSubDomains; preload
+    set-cookie: __cf_bm=hO_0zr.X2NS0fROVCsarOfimQiCdyYFbYYTJiKABYBA-1794130493.7159321-1.0.1.1-QIbH9ypXi131qRmp8xOcVXkz9kBt.sO3AwBhRGv4zS9ANcmTanIcEKMTfnR6O24zbjIhiMiG4JjfVp7xL5D3wg4b7yu6HSrB4IHWEqLkt_1.M.h0GuZ7DXR6LHNbk2Qu; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=supabase.co; Expires=Sun, 08 Nov 2026 10:04:54 GMT
+    alt-svc: h3=":443"; ma=86400
+  body:
+    type: json
+    content: |-
+      {
+        "reply": "Привет! Можно посетить набережную Оки, Парк культуры и отдыха имени Горького и Кремль Нижний Новгород. Там красивые виды и много интересного."
+      }
+order: 2000

@@ -1,0 +1,41 @@
+$kind: http-example
+request:
+  url: https://vxeebguionfbwpvcpqjq.supabase.co/functions/v1/get-weather
+  method: POST
+  headers:
+    Authorization: "{{bearer_token_0ti5}}"
+    apikey: sb_publishable_earZbFagEVJAH-MsPiMc8g_bB4QX_s8
+    Content-Type: application/json
+response:
+  statusCode: 400
+  statusText: ""
+  headers:
+    :status: "400"
+    date: Sun, 08 Nov 2026 09:51:36 GMT
+    content-type: application/json
+    content-length: "88"
+    cf-ray: a573ae1cafe58d9e-HEL
+    cf-cache-status: DYNAMIC
+    access-control-allow-origin: "*"
+    content-encoding: gzip
+    server: cloudflare
+    vary: Accept-Encoding
+    access-control-allow-headers: authorization, x-client-info, apikey, content-type
+    endpoint-load-metrics: application_utilization:10,named_metrics.queue_depth:10
+    sb-gateway-version: "1"
+    sb-project-ref: vxeebguionfbwpvcpqjq
+    sb-request-id: 01a1ba92-0df4-78fc-bd49-37d968e2bf56
+    x-deno-execution-id: 48baf80c-24c7-4f1b-a257-20687be9b126
+    x-envoy-upstream-service-time: "59"
+    x-sb-edge-region: eu-central-1
+    x-served-by: supabase-edge-runtime
+    strict-transport-security: max-age=31536000; includeSubDomains; preload
+    set-cookie: __cf_bm=7zFMq_BLOg0md5YEcSm5uF10758HQaptyR6moRd7BA4-1794131496.4302065-1.0.1.1-YLZta2lFJV9XeQ5nt3zWFWcYBWrM12XxXswNHVleUF3VEqZjq5q8lzWVWlj5s295fhvWyArBP4kIgWgJtUTa91UuR2_vhPW8gn0PM3bJ_EyQIolWwLjyd2xZdQrFsMtm; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=supabase.co; Expires=Sun, 08 Nov 2026 10:21:36 GMT
+    alt-svc: h3=":443"; ma=86400
+  body:
+    type: json
+    content: |-
+      {
+        "error": "Параметры lat и lon обязательны"
+      }
+order: 1000
