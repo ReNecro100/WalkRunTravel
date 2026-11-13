@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.detekt)
 }
 
 android {
@@ -56,4 +57,8 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose) // Для работы с Compose
+}
+
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
+    ignoreFailures = true // <--- ДОБАВЬ ЭТО
 }

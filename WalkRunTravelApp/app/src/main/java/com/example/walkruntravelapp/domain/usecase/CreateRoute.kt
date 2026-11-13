@@ -2,11 +2,15 @@ package com.example.walkruntravelapp.domain.usecase
 
 import com.example.walkruntravelapp.domain.model.RouteModel
 import com.example.walkruntravelapp.domain.model.RoutePoint
+import com.example.walkruntravelapp.domain.repository.AIResponseRepo
 import com.example.walkruntravelapp.domain.repository.RouteRepo
 import java.util.Date
+import javax.inject.Inject
 
-class CreateRoute {
-    suspend fun invoke(type: Int, distance: Int?, time: Int?, routeRepo: RouteRepo) : RouteModel{
+class CreateRoute @Inject constructor(
+    private val routeRepo: RouteRepo,
+) {
+    suspend fun invoke(type: Int, distance: Int?, time: Int?) : RouteModel{
         var loss = Int.MAX_VALUE;
         var routeToReturn = RouteModel(Date(),0,0,0,listOf<RoutePoint>());
         repeat(5){
