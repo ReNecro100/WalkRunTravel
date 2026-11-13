@@ -1,4 +1,4 @@
 package com.example.walkruntravelapp.data.repoImpl
 
-class MapsRepoImpl {
+class RouteRepoImpl {
 }
