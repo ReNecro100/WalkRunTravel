@@ -10,7 +10,7 @@ import javax.inject.Inject
 class CreateRoute @Inject constructor(
     private val routeRepo: RouteRepo,
 ) {
-    suspend fun invoke(type: Int, distance: Int?, time: Int?) : RouteModel{
+    suspend operator fun invoke(type: Int, distance: Int?, time: Int?) : RouteModel{
         var loss = Int.MAX_VALUE;
         var routeToReturn = RouteModel(Date(),0,0,0,listOf<RoutePoint>());
         repeat(5){
