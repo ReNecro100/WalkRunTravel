@@ -12,10 +12,12 @@ class CreateRoute @Inject constructor(
 ) {
     suspend operator fun invoke(type: Int, distance: Int?, time: Int?) : RouteModel{
         var loss = Int.MAX_VALUE;
-        var routeToReturn = RouteModel(Date(),0,0,0,listOf<RoutePoint>());
+        var routeToReturn = RouteModel(Date(0),0,0,0,listOf<RoutePoint>());
         repeat(5){
             var newRoute = routeRepo.generateRoute(type, distance, time);
-            //Обработку ошибки добавлю, да
+            if (newRoute.path===null){
+                return@repeat
+            }
             if (distance != null){
                 var distance_MSE_loss = MSE(distance!!, newRoute.distance_meters)
                 if (distance_MSE_loss<loss){

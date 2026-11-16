@@ -18,28 +18,28 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
 
-    @Binds
-    @Singleton
-    abstract fun bindRepository(
-        impl: AIResponseRepoImpl
-    ): AIResponseRepo
+//    @Binds
+//    @Singleton
+//    abstract fun bindAIResponseRepository(
+//        impl: AIResponseRepoImpl
+//    ): AIResponseRepo
 
-    @Binds
-    @Singleton
-    abstract fun bindRepository(
-        impl: ForecastRepoImpl
-    ): ForecastRepo
+//    @Binds
+//    @Singleton
+//    abstract fun bindForecastRepository(
+//        impl: ForecastRepoImpl
+//    ): ForecastRepo
 
-    @Binds
-    @Singleton
-    abstract fun bindRepository(
-        impl: RouteRepoImpl
-    ): RouteRepo
+//    @Binds
+//    @Singleton
+//    abstract fun bindRouteRepository(
+//        impl: RouteRepoImpl
+//    ): RouteRepo
 
-    @Binds
-    @Singleton
-    abstract fun bindRepository(
-        impl: UserDataRepoImpl
-    ): UserDataRepo
+//    @Binds
+//    @Singleton
+//    abstract fun bindUserDataRepository(
+//        impl: UserDataRepoImpl
+//    ): UserDataRepo
 
 }

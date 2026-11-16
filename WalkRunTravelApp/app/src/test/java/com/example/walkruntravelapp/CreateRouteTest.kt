@@ -8,25 +8,26 @@ import org.junit.Test
 import java.util.Date
 
 class CreateRouteTest {
-
+    val routes = listOf(
+        RouteModel(Date(), 0, 0, 100, emptyList()),
+        RouteModel(Date(), 0, 0, 450, emptyList()),
+        RouteModel(Date(), 0, 0, 495, emptyList())
+    )
     @Test
     fun `selects route with minimal distance error`() = runBlocking {
-        val routes = listOf(
-            RouteModel(Date(), 0, 100, 0, emptyList()),
-            RouteModel(Date(), 0, 450, 0, emptyList()),
-            RouteModel(Date(), 0, 500, 0, emptyList())
-        )
         val fakeRepo = FakeRouteRepo(routes)
         val useCase = CreateRoute(fakeRepo)
 
         val result = useCase(type = 1, distance = 500, time = null)
 
-        assertEquals(500, result?.distance_meters)
+        assertEquals(495, result?.distance_meters)
     }
 
     @Test
     fun `returns error when distance and time are null`() = runBlocking {
-        val useCase = CreateRoute(FakeRouteRepo(emptyList()))
+        val useCase = CreateRoute(FakeRouteRepo(routes))
         val result = useCase(type = 1, distance = null, time = null)
+
+        assertEquals(0,result.movementType)
     }
 }
