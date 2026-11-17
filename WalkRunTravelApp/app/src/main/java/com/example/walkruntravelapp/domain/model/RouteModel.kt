@@ -11,7 +11,7 @@ data class RouteModel(
 )
 
 data class RoutePoint(
-    var lon: Float, var lat: Float
+    var lat: Double, var lon: Double
 ){
     override fun toString() = "${lat} ${lon}"
 }
