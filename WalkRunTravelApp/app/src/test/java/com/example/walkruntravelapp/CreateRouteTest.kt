@@ -18,7 +18,7 @@ class CreateRouteTest {
         val fakeRepo = FakeRouteRepo(routes)
         val useCase = CreateRoute(fakeRepo)
 
-        val result = useCase(type = 1, distance = 500, time = null)
+        val result = useCase(type = 1, distance = 500, time = null, pins = null)
 
         assertEquals(495, result?.distance_meters)
     }
@@ -26,7 +26,7 @@ class CreateRouteTest {
     @Test
     fun `returns error when distance and time are null`() = runBlocking {
         val useCase = CreateRoute(FakeRouteRepo(routes))
-        val result = useCase(type = 1, distance = null, time = null)
+        val result = useCase(type = 1, distance = null, time = null, pins = null)
 
         assertEquals(0,result.movementType)
     }

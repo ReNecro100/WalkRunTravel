@@ -9,5 +9,11 @@ data class ForecastModel(
     var temperature: Float,
     var humidity: Float,
     var windSpeed: Float,
-    var windDirection: String
+    val hourlyForecast: List<HourlyForecast>
+)
+
+data class HourlyForecast(
+    val time: Date, // "15:00"
+    val temp: Double,
+    val condition: String
 )

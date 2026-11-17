@@ -9,8 +9,7 @@ class PlanTravel @Inject constructor(
     private val routeRepo: RouteRepo,
     private val aiResponseRepo: AIResponseRepo
 ) { //
-    suspend operator fun invoke(distance: Int?, time: Int?) : String{
-        var travelRoute = routeRepo.generateRoute(3, distance, time);
+    suspend operator fun invoke(travelRoute: RouteModel) : String{
         var aiResponses = aiResponseRepo.getResponse("Расскажи, что можно посмотреть в населённом пункте по координатам ${travelRoute.path?.last().toString()}")
         return aiResponses.message;
     }

@@ -10,5 +10,6 @@ data class UserDataModel(
     var yandexId: String,
     var email: String,
     var doesRunningPlan: Boolean,
+    var RunningProgress: Int,
     var createdAt: Date
 )

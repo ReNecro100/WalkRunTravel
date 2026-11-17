@@ -10,11 +10,11 @@ import javax.inject.Inject
 class CreateRoute @Inject constructor(
     private val routeRepo: RouteRepo,
 ) {
-    suspend operator fun invoke(type: Int, distance: Int?, time: Int?) : RouteModel{
+    suspend operator fun invoke(type: Int, distance: Int?, time: Int?, pins: List<RoutePoint>?) : RouteModel{
         var loss = Int.MAX_VALUE;
         var routeToReturn = RouteModel(Date(0),0,0,0,listOf<RoutePoint>());
         repeat(5){
-            var newRoute = routeRepo.generateRoute(type, distance, time);
+            var newRoute = routeRepo.generateRoute(type, distance, time, pins);
             if (newRoute.path===null){
                 return@repeat
             }
@@ -33,6 +33,7 @@ class CreateRoute @Inject constructor(
                 }
             }
         }
+        routeRepo.saveRoute(routeToReturn)
         return routeToReturn;
     }
     fun MSE(y_actual: Int, y_pred: Int): Int{
