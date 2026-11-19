@@ -17,7 +17,6 @@ import java.util.UUID
 class SubscribeToRunningPlanTest {
     @Test
     fun `Меняет false на true`() = runBlocking {
-        var fakeRepo = FakeUserDataRepo()
         var usecase = SubscribeToRunningPlan()
 
         var result = usecase(UserDataModel(
@@ -36,7 +35,6 @@ class SubscribeToRunningPlanTest {
     }
     @Test
     fun `Меняет true на false`() = runBlocking {
-        var fakeRepo = FakeUserDataRepo()
         var usecase = SubscribeToRunningPlan()
 
         var result = usecase(UserDataModel(
