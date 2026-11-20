@@ -6,9 +6,8 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
 
-interface GigaChatApiService {
-
-    @POST("functions/v1/generate-response")
+interface AIResponseAPI {
+    @POST("generate-response")
     suspend fun getRecommendation(
         @Body request: ChatRequestDto
     ): Response<AIResponseModelRemote>
