@@ -50,7 +50,6 @@ class FakeForecastRepo() : ForecastRepo {
             temperature = 14.0,
             humidity = 65.0,
             windSpeed = 1.3,
-            windDirection = "NW",
             hourlyForecast = listOf(
                 HourlyForecast(
                     time.plusHours(1),

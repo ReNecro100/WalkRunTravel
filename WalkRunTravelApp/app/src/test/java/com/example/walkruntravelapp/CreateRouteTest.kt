@@ -9,9 +9,9 @@ import java.util.Date
 
 class CreateRouteTest {
     val routes = listOf(
-        RouteModel(Date(), 0, 0, 100, emptyList()),
-        RouteModel(Date(), 0, 0, 450, emptyList()),
-        RouteModel(Date(), 0, 0, 495, emptyList())
+        RouteModel(Date(), 0, 0, 100, emptyList(), "circle"),
+        RouteModel(Date(), 0, 0, 450, emptyList(), "circle"),
+        RouteModel(Date(), 0, 0, 495, emptyList(), "circle")
     )
     @Test
     fun `selects route with minimal distance error`() = runBlocking {

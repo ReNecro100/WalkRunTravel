@@ -7,7 +7,8 @@ data class RouteModel(
     var movementType: Int,
     var duration_seconds: Int,
     var distance_meters: Int,
-    var path: List<RoutePoint>?
+    var path: List<RoutePoint>?,
+    var path_type: String
 )
 
 data class RoutePoint(

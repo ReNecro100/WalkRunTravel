@@ -9,7 +9,6 @@ data class ForecastModel(
     var temperature: Double,
     var humidity: Double,
     var windSpeed: Double,
-    var windDirection: String,
     val hourlyForecast: List<HourlyForecast>
 )
 
