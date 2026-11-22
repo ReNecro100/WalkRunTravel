@@ -5,8 +5,8 @@ import java.util.Date
 data class RouteModel(
     var createdAt: Date,
     var movementType: Int,
-    var duration_seconds: Int,
-    var distance_meters: Int,
+    var durationSeconds: Int,
+    var distanceMeters: Int,
     var path: List<RoutePoint>?
 )
 

@@ -20,7 +20,11 @@ class CreateRouteTest {
 
         val result = useCase(type = 1, distance = 500, time = null, pins = null)
 
-        assertEquals(495, result?.distance_meters)
+        // 1. Проверяем, что операция завершилась успешно
+        assertTrue(result.isSuccess)
+
+        // 2. Достаем модель и проверяем дистанцию (495 ближе всего к 500)
+        assertEquals(495, result.getOrNull()?.distanceMeters)
     }
 
     @Test
@@ -28,6 +32,10 @@ class CreateRouteTest {
         val useCase = CreateRoute(FakeRouteRepo(routes))
         val result = useCase(type = 1, distance = null, time = null, pins = null)
 
-        assertEquals(0,result.movementType)
+        // Проверяем, что UseCase корректно пробросил ошибку наверх
+        assertTrue(result.isFailure)
+
+        // Опционально: можно проверить текст ошибки
+        assertTrue(result.exceptionOrNull()?.message?.contains("Fake network error") == true)
     }
 }
