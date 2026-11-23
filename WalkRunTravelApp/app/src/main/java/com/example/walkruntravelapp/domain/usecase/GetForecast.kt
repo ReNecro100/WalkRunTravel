@@ -9,9 +9,10 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 
 class GetForecast @Inject constructor(
-    private val forecastRepo: ForecastRepo,
+    private val forecastRepo: ForecastRepo
 ) {
-    suspend operator fun invoke(time: LocalDateTime) : ForecastModel{
+    // Просто пробрасываем Result из репозитория наверх, во ViewModel
+    suspend operator fun invoke(time: LocalDateTime): Result<ForecastModel> {
         return forecastRepo.getGeneralForecast(time)
     }
 }

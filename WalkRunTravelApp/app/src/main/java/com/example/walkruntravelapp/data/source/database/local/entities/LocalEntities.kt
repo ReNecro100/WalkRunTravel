@@ -78,7 +78,7 @@ data class RouteEntity(
     val startedAt: Instant?,             // timestamptz
     val durationSeconds: Int?,           // int4
     val distance: Float?,                // float4
-    val path: List<RoutePointJson>,      // geometry → JSON
+    val path: List<Int>,      // geometry → JSON //RoutePointJson
     val routeType: Int?,                 // int2
     val isSynced: Boolean = false        // ← офлайн-флаг
 )

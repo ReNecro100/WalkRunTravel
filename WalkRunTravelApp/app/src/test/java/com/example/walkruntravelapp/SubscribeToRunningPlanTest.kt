@@ -17,7 +17,6 @@ import java.util.UUID
 class SubscribeToRunningPlanTest {
     @Test
     fun `Меняет false на true`() = runBlocking {
-        var fakeRepo = FakeUserDataRepo()
         var usecase = SubscribeToRunningPlan()
 
         var result = usecase(UserDataModel(
@@ -28,7 +27,7 @@ class SubscribeToRunningPlanTest {
             yandexId = null,
             email = "andrzejolszewski@yandex.ru", //Капец, это ж реально почти моя почта от яндекса
             doesRunningPlan = false,
-            RunningProgress = 0,
+            runningProgress = 0,
             createdAt = Date(2007, 10, 30)
         ))
         assertEquals("andrzejolszewski@yandex.ru", result.email)
@@ -36,7 +35,6 @@ class SubscribeToRunningPlanTest {
     }
     @Test
     fun `Меняет true на false`() = runBlocking {
-        var fakeRepo = FakeUserDataRepo()
         var usecase = SubscribeToRunningPlan()
 
         var result = usecase(UserDataModel(
@@ -47,7 +45,7 @@ class SubscribeToRunningPlanTest {
             yandexId = null,
             email = "andrzejolszewski@yandex.ru", //Капец, это ж реально почти моя почта от яндекса
             doesRunningPlan = true,
-            RunningProgress = 0,
+            runningProgress = 0,
             createdAt = Date(2007, 10, 30)
         ))
         assertEquals("andrzejolszewski@yandex.ru", result.email)

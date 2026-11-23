@@ -4,7 +4,7 @@ import com.example.walkruntravelapp.domain.model.UserDataModel
 
 class UpdateRunningProgress {
     suspend operator fun invoke(user: UserDataModel) : UserDataModel{
-        user.RunningProgress = user.RunningProgress + 1;
+        user.runningProgress += 1;
         return user
     }
 }

@@ -59,7 +59,7 @@ fun ForecastModelRemote.toDomain(currentTime: LocalDateTime): ForecastModel {
         hourlyForecast = futureHours // Вот здесь будет ровно столько элементов, сколько осталось до конца прогноза
     )
 }
-
+@Serializable
 data class HourlyForecastRemote(
     @SerialName("time") // Вот тут мне надо
     val time: String, // "15:00"

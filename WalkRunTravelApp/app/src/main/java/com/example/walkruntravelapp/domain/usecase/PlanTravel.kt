@@ -8,12 +8,19 @@ import javax.inject.Inject
 
 class PlanTravel @Inject constructor(
     private val aiResponseRepo: AIResponseRepo
-) { //
-    suspend operator fun invoke(travelRoute: RouteModel) : String{
-        if (travelRoute.path===null || travelRoute.path?.size==0){
-            return "Error: No path"
+) {
+    suspend operator fun invoke(travelRoute: RouteModel): Result<String> {
+        // 1. Валидация на уровне домена
+        if (travelRoute.path.isNullOrEmpty()) {
+            return Result.failure(IllegalArgumentException("Ошибка: маршрут не содержит точек (path is empty)"))
         }
-        var aiResponses = aiResponseRepo.getResponse("Расскажи, что можно посмотреть в населённом пункте по координатам ${travelRoute.path?.last().toString()}")
-        return aiResponses.message;
+
+        var lastPoint = (travelRoute.path as List<Any?>).last()
+        val prompt = "Расскажи, что можно посмотреть в населённом пункте по координатам $lastPoint"
+
+        // 2. Делаем запрос и с помощью map превращаем Result<AIResponseModel> в Result<String>
+        return aiResponseRepo.getResponse(prompt).map { aiModel ->
+            aiModel.message
+        }
     }
 }

@@ -8,35 +8,55 @@ import java.util.Date
 import javax.inject.Inject
 
 class CreateRoute @Inject constructor(
-    private val routeRepo: RouteRepo,
+    private val routeRepo: RouteRepo
 ) {
-    suspend operator fun invoke(type: Int, distance: Int?, time: Int?, pins: List<RoutePoint>?) : RouteModel{
-        var loss = Int.MAX_VALUE;
-        var routeToReturn = RouteModel(Date(0),0,0,0,listOf<RoutePoint>());
-        repeat(5){
-            var newRoute = routeRepo.generateRoute(type, distance, time, pins);
-            if (newRoute.path===null){
+    suspend operator fun invoke(
+        type: Int,
+        distance: Int?,
+        time: Int?,
+        pins: List<RoutePoint>?
+    ) : Result<RouteModel> {
+
+        var bestLoss = Int.MAX_VALUE
+        var bestRoute: RouteModel? = null
+
+        repeat(5) {
+            // 1. Получаем Result из репозитория
+            val routeResult = routeRepo.generateRoute(type, distance, time, pins)
+
+            // Если репозиторий вернул ошибку, прерываем цикл и возвращаем ошибку наверх
+            if (routeResult.isFailure) {
+                return routeResult
+            }
+
+            val newRoute = routeResult.getOrNull() ?: return@repeat
+
+            // Используем безопасную проверку на пустой список
+            if (newRoute.path.isNullOrEmpty()) {
                 return@repeat
             }
-            if (distance != null){
-                var distance_MSE_loss = MSE(distance!!, newRoute.distance_meters)
-                if (distance_MSE_loss<loss){
-                    loss = distance_MSE_loss
-                    routeToReturn = newRoute
-                }
+
+            var currentLoss = Int.MAX_VALUE
+            if (distance != null) {
+                currentLoss = minOf(currentLoss, mse(distance, newRoute.distanceMeters))
             }
-            if (time != null){
-                var duration_MSE_loss = MSE(time!!, newRoute.duration_seconds)
-                if (duration_MSE_loss<loss){
-                    loss = duration_MSE_loss
-                    routeToReturn = newRoute
-                }
+            if (time != null) {
+                currentLoss = minOf(currentLoss, mse(time, newRoute.durationSeconds))
+            }
+
+            if (currentLoss < bestLoss) {
+                bestLoss = currentLoss
+                bestRoute = newRoute
             }
         }
-        routeRepo.saveRoute(routeToReturn)
-        return routeToReturn;
+
+        // Если ни один маршрут не сгенерировался, возвращаем ошибку
+        val routeToSave = bestRoute ?: return Result.failure(Exception("Не удалось сгенерировать подходящий маршрут"))
+
+        // 2. Сохраняем и возвращаем Result сохранения
+        //return routeRepo.saveRoute(routeToSave)
+        return Result.success(routeToSave)
     }
-    fun MSE(y_actual: Int, y_pred: Int): Int{
-        return (y_actual-y_pred)*(y_actual-y_pred);
-    }
+
+    private fun mse(yActual: Int, yPred: Int): Int = (yActual - yPred) * (yActual - yPred)
 }
