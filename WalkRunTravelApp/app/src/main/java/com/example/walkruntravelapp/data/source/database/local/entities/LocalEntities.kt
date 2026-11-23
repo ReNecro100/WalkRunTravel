@@ -1,17 +1,15 @@
-package com.example.walkruntravelapp.data.local.entity
+package com.example.walkruntravelapp.data.source.database.local.entities
 
 import androidx.room3.ColumnInfo
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.Entity
-import androidx.room3.ForeignKey
 import androidx.room3.PrimaryKey
-import com.example.walkruntravelapp.data.source.database.local.entities.TypeConverters
 import java.time.Instant
 
 @ColumnTypeConverters(TypeConverters::class)
 @Entity(tableName = "profiles")
 data class ProfileEntity(
-    @PrimaryKey @ColumnInfo(name = "id") val id: String,        // uuid
+    @PrimaryKey @ColumnInfo(name = "id") val id: String,
     val name: String?,
     val surname: String?,
     @ColumnInfo(name = "yandex_id") val yandexId: String?,
@@ -24,7 +22,7 @@ data class ProfileEntity(
 data class ChatEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long = 0,
     @ColumnInfo(name = "user_id") val userId: String,
-    val role: String,        // "user" / "assistant"
+    @ColumnInfo(name = "is_user") val isUser: Boolean,
     val message: String,
     @ColumnInfo(name = "sent_at") val sentAt: Instant
 )
@@ -33,17 +31,18 @@ data class ChatEntity(
 data class PlanEntity(
     @PrimaryKey @ColumnInfo(name = "id") val id: Long,
     val day: Int,
-    val distance: Double
+    val distance: Float
 )
 
+@ColumnTypeConverters(TypeConverters::class)
 @Entity(
     tableName = "doneplan",
-    primaryKeys = ["user_id", "plan_id"]   // составной PK, как в Supabase
+    primaryKeys = ["user_id", "plan_id"]
 )
 data class DonePlanEntity(
     @ColumnInfo(name = "user_id") val userId: String,
     @ColumnInfo(name = "plan_id") val planId: Long,
-    @ColumnInfo(name = "finished_at") val finishedAt: Long?   // epoch millis
+    @ColumnInfo(name = "finished_at") val finishedAt: Instant?
 )
 
 @Entity(tableName = "movementtypes")
@@ -58,27 +57,16 @@ data class RouteTypeEntity(
     val name: String
 )
 
-@Entity(
-    tableName = "routes",
-    foreignKeys = [
-        ForeignKey(
-            entity = ProfileEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["userId"],
-            onDelete = ForeignKey.CASCADE
-        ),
-        ForeignKey(entity = MovementTypeEntity::class, parentColumns = ["id"], childColumns = ["movementTypeId"], onDelete = ForeignKey.SET_NULL)
-    ],
-)
+@ColumnTypeConverters(TypeConverters::class)
+@Entity(tableName = "routes")
 data class RouteEntity(
-    @PrimaryKey(autoGenerate = true) val localId: Long = 0,
-    val remoteId: Long? = null,          // int8 из Supabase, null пока не синхронизирован
-    val userId: String,                  // uuid
-    val movementTypeId: Int?,            // int2
-    val startedAt: Instant?,             // timestamptz
-    val durationSeconds: Int?,           // int4
-    val distance: Float?,                // float4
-    val path: List<Int>,      // geometry → JSON //RoutePointJson
-    val routeType: Int?,                 // int2
-    val isSynced: Boolean = false        // ← офлайн-флаг
+    @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "local_id") val localId: Long = 0,
+    @ColumnInfo(name = "remote_id") val remoteId: Long? = null,
+    @ColumnInfo(name = "user_id") val userId: String,
+    @ColumnInfo(name = "movement_type_id") val movementTypeId: Int?,
+    @ColumnInfo(name = "started_at") val startedAt: Instant?,
+    @ColumnInfo(name = "duration_seconds") val durationSeconds: Int?,
+    val distance: Float?,
+    val path: List<RoutePointLocal>,
+    @ColumnInfo(name = "route_type") val routeType: Int?
 )
