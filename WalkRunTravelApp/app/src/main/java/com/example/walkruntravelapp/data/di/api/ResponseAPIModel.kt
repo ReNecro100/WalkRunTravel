@@ -1,14 +1,11 @@
 package com.example.walkruntravelapp.data.di.api
 
-import android.content.Context
 import com.example.walkruntravelapp.BuildConfig
 import com.example.walkruntravelapp.data.source.api.airesponse.AIResponseAPI
-import com.example.walkruntravelapp.data.source.api.forecast.ForecastAPI
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
@@ -21,7 +18,7 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object NetworkModule {
+object ResponseAPIModel {
 
     private const val BASE_URL_SUFFIX = "/functions/v1/"
 
@@ -49,17 +46,6 @@ object NetworkModule {
             .build()
         chain.proceed(request)
     }
-
-    @Provides
-    @Singleton
-    fun provideLoggingInterceptor(): HttpLoggingInterceptor =
-        HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) {
-                HttpLoggingInterceptor.Level.BODY
-            } else {
-                HttpLoggingInterceptor.Level.NONE
-            }
-        }
 
     @Provides
     @Singleton
@@ -93,9 +79,4 @@ object NetworkModule {
     @Singleton
     fun provideGigaChatApiService(retrofit: Retrofit): AIResponseAPI =
         retrofit.create(AIResponseAPI::class.java)
-
-    @Provides
-    @Singleton
-    fun provideWeatherApiService(retrofit: Retrofit): ForecastAPI =
-        retrofit.create(ForecastAPI::class.java)
 }

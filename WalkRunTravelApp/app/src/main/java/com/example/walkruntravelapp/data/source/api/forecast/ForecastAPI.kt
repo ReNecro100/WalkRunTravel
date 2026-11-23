@@ -8,7 +8,7 @@ import retrofit2.http.Query
 interface ForecastAPI{
     @POST("get-weather")
     suspend fun getForecast(
-        @Query("lat") latitude: Double,
-        @Query("lon") longitude: Double
+        @Query("lat") latitude: Double?,
+        @Query("lon") longitude: Double?
     ): Response<ForecastModelRemote>
 }
