@@ -4,13 +4,6 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
-import com.example.walkruntravelapp.data.local.entity.ChatEntity
-import com.example.walkruntravelapp.data.local.entity.DonePlanEntity
-import com.example.walkruntravelapp.data.local.entity.MovementTypeEntity
-import com.example.walkruntravelapp.data.local.entity.PlanEntity
-import com.example.walkruntravelapp.data.local.entity.ProfileEntity
-import com.example.walkruntravelapp.data.local.entity.RouteEntity
-import com.example.walkruntravelapp.data.local.entity.RouteTypeEntity
 
 import com.example.walkruntravelapp.data.source.database.local.entities.*
 import kotlinx.coroutines.flow.Flow

@@ -22,23 +22,25 @@ class RemoteDao @Inject constructor(
         }
     }
 
-    // Регистрация по Email / паролю
-    suspend fun signUpWithEmail(userEmail: String, userPassword: String) {
-        auth.signUpWith(Email) {
+    // Регистрация по Email / паролю (возвращаем id нового пользователя)
+    suspend fun signUpWithEmail(userEmail: String, userPassword: String): String? {
+        val result = auth.signUpWith(Email) {
             email = userEmail
             password = userPassword
         }
+        return result?.id ?: auth.currentUserOrNull()?.id
     }
 
     suspend fun signOut() {
         auth.signOut()
     }
 
-    // Доступ к конкретным таблицам (дальше добавим сюда типизированные DTO)
-    fun routesTable() = postgrest.from("routes")
+    // Доступ ко всем 7 таблицам по схеме БД
     fun profilesTable() = postgrest.from("profiles")
+    fun routesTable() = postgrest.from("routes")
     fun planTable() = postgrest.from("plan")
     fun donePlanTable() = postgrest.from("doneplan")
     fun chatsTable() = postgrest.from("chats")
     fun movementTypesTable() = postgrest.from("movementtypes")
+    fun routeTypesTable() = postgrest.from("routetypes")
 }
