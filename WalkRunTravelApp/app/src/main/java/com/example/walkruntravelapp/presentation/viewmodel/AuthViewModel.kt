@@ -1,0 +1,146 @@
+package com.example.walkruntravelapp.presentation.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.walkruntravelapp.domain.model.UserDataModel
+import com.example.walkruntravelapp.domain.repository.UserDataRepo
+import com.example.walkruntravelapp.presentation.ui.state.AuthScreenState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.Date
+import java.util.UUID
+import javax.inject.Inject
+
+@HiltViewModel
+class AuthViewModel @Inject constructor(
+    private val userDataRepo: UserDataRepo
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(AuthScreenState())
+    val uiState: StateFlow<AuthScreenState> = _uiState.asStateFlow()
+
+    // Обновление полей ввода
+    fun updateLogin(value: String) {
+        _uiState.update { it.copy(login = value) }
+    }
+
+    fun updatePassword(value: String) {
+        _uiState.update { it.copy(password = value) }
+    }
+
+    fun updateName(value: String) {
+        _uiState.update { it.copy(name = value) }
+    }
+
+    fun updateSurname(value: String) {
+        _uiState.update { it.copy(surname = value) }
+    }
+
+    fun updateEmail(value: String) {
+        _uiState.update { it.copy(email = value) }
+    }
+
+    // Переключение между LoginPage и SignInPage
+    fun switchAuthMode() {
+        _uiState.update {
+            it.copy(
+                isSignInMode = !it.isSignInMode,
+                errorMessage = null
+            )
+        }
+    }
+
+    // Вход в аккаунт
+    fun logIn() {
+        val currentState = _uiState.value
+        if (currentState.login.isBlank() || currentState.password.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Заполните логин и пароль") }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            userDataRepo.logIn(
+                login = currentState.login.trim(),
+                password = currentState.password
+            ).onSuccess { user ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        currentUser = user
+                    )
+                }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = error.localizedMessage ?: "Ошибка входа"
+                    )
+                }
+            }
+        }
+    }
+
+    // Регистрация нового аккаунта
+    fun signIn() {
+        val currentState = _uiState.value
+        if (currentState.name.isBlank() ||
+            currentState.surname.isBlank() ||
+            currentState.email.isBlank() ||
+            currentState.password.isBlank()
+        ) {
+            _uiState.update { it.copy(errorMessage = "Заполните все поля") }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            val newUser = UserDataModel(
+                uuid = UUID.randomUUID(),
+                login = currentState.email.substringBefore("@"),
+                name = currentState.name.trim(),
+                surname = currentState.surname.trim(),
+                yandexId = null,
+                email = currentState.email.trim(),
+                doesRunningPlan = false,
+                runningProgress = 0,
+                createdAt = Date()
+            )
+
+            userDataRepo.signIn(
+                user = newUser,
+                password = currentState.password
+            ).onSuccess { createdUser ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        currentUser = createdUser
+                    )
+                }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = error.localizedMessage ?: "Ошибка регистрации"
+                    )
+                }
+            }
+        }
+    }
+
+    // Сброс экрана ошибки (кнопка «Повторить»)
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
+    // Выход из аккаунта (пригодится в профиле)
+    fun logOut() {
+        _uiState.value = AuthScreenState()
+    }
+}
