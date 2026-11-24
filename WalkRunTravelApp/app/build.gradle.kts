@@ -88,6 +88,7 @@ dependencies {
     implementation(libs.supabase.postgrest)
     implementation(libs.supabase.auth)
     implementation(libs.ktor.client.okhttp)
+    implementation(libs.androidx.compose.material.icons.core)
 }
 
 tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
