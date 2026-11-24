@@ -4,5 +4,5 @@ import com.example.walkruntravelapp.domain.model.UserDataModel
 
 interface UserDataRepo {
     suspend fun logIn(login: String, password: String): Result<UserDataModel>
-    suspend fun signIn(user: UserDataRepo)
+    suspend fun signIn(user: UserDataModel, password: String): Result<UserDataModel>
 }

@@ -14,7 +14,7 @@ import java.util.Date
 class PlanTravelTest {
     @Test
     fun `не должно ломаться на пустом поле` () = runBlocking{
-        var emptyRoute = RouteModel(Date(), 0, 0, 495, emptyList())
+        var emptyRoute = RouteModel(Date(), 0, 0, 495, emptyList(), "circle")
 
         val fakeRepo = FakeAIResponseRepo()
         val useCase = PlanTravel(fakeRepo)
@@ -25,11 +25,14 @@ class PlanTravelTest {
     }
     @Test
     fun `должно работать нормально в нормальных условиях` () = runBlocking{
-        var notEmptyRoute = RouteModel(Date(), 0, 0, 495,
+        var notEmptyRoute = RouteModel(
+            Date(), 0, 0, 495,
             listOf(
                 RoutePoint(52.32, 52.00),
                 RoutePoint(34.3, 22.2)
-            ))
+            ),
+            pathType = "circle"
+        )
 
         val fakeRepo = FakeAIResponseRepo()
         val useCase = PlanTravel(fakeRepo)
