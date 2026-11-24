@@ -116,7 +116,7 @@ class FakeUserDataRepo : UserDataRepo {
 
     // В оригинале было signIn(user: UserDataRepo) - это явная опечатка,
     // скорее всего там должен быть UserDataModel или просто Unit
-    override suspend fun signIn(user: UserDataRepo) {
+    override suspend fun signIn(user: UserDataModel, password: String): Result<UserDataModel> {
        TODO()
     }
 }

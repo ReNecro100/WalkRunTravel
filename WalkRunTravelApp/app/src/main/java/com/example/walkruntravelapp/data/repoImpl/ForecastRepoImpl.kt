@@ -12,7 +12,7 @@ import com.example.walkruntravelapp.data.source.api.forecast.entities.toDomain
 import com.example.walkruntravelapp.domain.model.ForecastModel
 import com.example.walkruntravelapp.domain.model.TheLocationModel
 import com.example.walkruntravelapp.domain.repository.ForecastRepo
-import com.example.walkruntravelapp.domain.repository.LocationTracker
+import com.example.walkruntravelapp.domain.repository.LocationTrackerRepo
 import com.example.walkruntravelapp.domain.repository.UserDataRepo
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -27,7 +27,7 @@ class ForecastRepoImpl @Inject constructor(
     private val api: ForecastAPI,
     private val userDataRepo: UserDataRepo, // Чтобы узнать город пользователя
     // private val localDao: LocalDao // <-- Раскомментируй для Практики 16 (Room)
-) : ForecastRepo, LocationTracker {
+) : ForecastRepo, LocationTrackerRepo {
 
     override suspend fun getGeneralForecast(time: LocalDateTime): Result<ForecastModel> {
         val currentLocation = withTimeoutOrNull(7000L.milliseconds) {

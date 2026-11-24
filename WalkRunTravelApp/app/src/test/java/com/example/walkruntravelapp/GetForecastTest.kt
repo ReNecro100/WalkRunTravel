@@ -17,7 +17,7 @@ class GetForecastTest {
         var usecase = GetForecast(fakeRepo)
 
         var result = usecase(LocalDateTime.of(LocalDate.now(), LocalTime.of(14, 30, 0)))
-        assertEquals("Nizhny Novgorod", result.city)
+        assertEquals("Nizhny Novgorod", result.getOrNull()?.city)
     }
 
     @Test
