@@ -9,8 +9,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.walkruntravelapp.presentation.ui.screens.ErrorScreen
+import com.example.walkruntravelapp.presentation.ui.screens.LoadingScreen
+import com.example.walkruntravelapp.presentation.ui.screens.LoginPage
+import com.example.walkruntravelapp.presentation.ui.screens.SignInPage
 import com.example.walkruntravelapp.presentation.ui.theme.WalkRunTravelAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -21,29 +29,23 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             WalkRunTravelAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                var currentScreen by remember { mutableStateOf("login") }
+
+                when (currentScreen) {
+                    "login" -> LoginPage(
+                        onLoginClick = { _, _ -> currentScreen = "loading" },
+                        onGoToSignInClick = { currentScreen = "signin" }
+                    )
+                    "signin" -> SignInPage(
+                        onRegisterClick = { _, _, _, _ -> currentScreen = "loading" },
+                        onGoToLoginClick = { currentScreen = "login" }
+                    )
+                    "loading" -> LoadingScreen()
+                    "error" -> ErrorScreen(
+                        onRetryClick = { currentScreen = "login" }
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    WalkRunTravelAppTheme {
-        Greeting("Android")
     }
 }
