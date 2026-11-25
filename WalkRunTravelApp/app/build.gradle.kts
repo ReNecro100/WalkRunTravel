@@ -12,7 +12,8 @@ plugins {
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) {
-        load(file.inputStream())
+        file.inputStream().use { load(it) }
+        //load(file.inputStream())
     }
 }
 android {
@@ -32,9 +33,11 @@ android {
 
         val supabaseUrl = localProperties.getProperty("SUPABASE_URL")
         val supabaseAnonKey = localProperties.getProperty("SUPABASE_ANON_KEY")
+        val mapkitSdkAnonKey = localProperties.getProperty("MAPKIT_SDK_ANON_KEY")
 
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
+        buildConfigField("String", "MAPKIT_SDK_ANON_KEY", "\"$mapkitSdkAnonKey\"")
     }
 
     buildTypes {
@@ -89,6 +92,7 @@ dependencies {
     implementation(libs.supabase.auth)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.androidx.compose.material.icons.core)
+    implementation("com.yandex.android:maps.mobile:4.45.0-full")
 }
 
 tasks.withType<dev.detekt.gradle.Detekt>().configureEach {

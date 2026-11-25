@@ -6,6 +6,7 @@ import com.example.walkruntravelapp.data.repoImpl.RouteRepoImpl
 import com.example.walkruntravelapp.data.repoImpl.UserDataRepoImpl
 import com.example.walkruntravelapp.domain.repository.AIResponseRepo
 import com.example.walkruntravelapp.domain.repository.ForecastRepo
+import com.example.walkruntravelapp.domain.repository.LocationTrackerRepo
 import com.example.walkruntravelapp.domain.repository.RouteRepo
 import com.example.walkruntravelapp.domain.repository.UserDataRepo
 import dagger.Binds
@@ -18,28 +19,34 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
 
-//    @Binds
-//    @Singleton
-//    abstract fun bindAIResponseRepository(
-//        impl: AIResponseRepoImpl
-//    ): AIResponseRepo
+    @Binds
+    @Singleton
+    abstract fun bindAIResponseRepository(
+        impl: AIResponseRepoImpl
+    ): AIResponseRepo
 
-//    @Binds
-//    @Singleton
-//    abstract fun bindForecastRepository(
-//        impl: ForecastRepoImpl
-//    ): ForecastRepo
+    @Binds
+    @Singleton
+    abstract fun bindForecastRepository(
+        impl: ForecastRepoImpl
+    ): ForecastRepo
 
-//    @Binds
-//    @Singleton
-//    abstract fun bindRouteRepository(
-//        impl: RouteRepoImpl
-//    ): RouteRepo
+    @Binds
+    @Singleton
+    abstract fun bindRouteRepository(
+        impl: RouteRepoImpl
+    ): RouteRepo
 
-//    @Binds
-//    @Singleton
-//    abstract fun bindUserDataRepository(
-//        impl: UserDataRepoImpl
-//    ): UserDataRepo
+    @Binds
+    @Singleton
+    abstract fun bindLocationTrackerRepository(
+        impl: RouteRepoImpl
+    ): LocationTrackerRepo
+
+    @Binds
+    @Singleton
+    abstract fun bindUserDataRepository(
+        impl: UserDataRepoImpl
+    ): UserDataRepo
 
 }
