@@ -16,5 +16,10 @@ data class AuthScreenState(
     val errorMessage: String? = null,
 
     // Данные авторизованного пользователя (для перехода на Main и экрана профиля)
-    val currentUser: UserDataModel? = null
+    val currentUser: UserDataModel? = null,
+
+    val walksCount: Int = 0,
+    val runsCount: Int = 0,
+    val travelsCount: Int = 0,
+    val notificationsEnabled: Boolean = true
 )

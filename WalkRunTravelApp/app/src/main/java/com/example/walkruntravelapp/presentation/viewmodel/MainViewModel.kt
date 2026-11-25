@@ -1,0 +1,132 @@
+package com.example.walkruntravelapp.presentation.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.walkruntravelapp.domain.model.RoutePoint
+import com.example.walkruntravelapp.domain.repository.LocationTrackerRepo
+import com.example.walkruntravelapp.domain.repository.RouteRepo
+import com.example.walkruntravelapp.domain.usecase.CreateRoute
+import com.example.walkruntravelapp.presentation.ui.state.MainScreenState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    private val createRoute: CreateRoute,
+    private val locationTrackerRepo: LocationTrackerRepo,
+    private val routeRepo: RouteRepo
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(MainScreenState())
+    val uiState: StateFlow<MainScreenState> = _uiState.asStateFlow()
+
+    fun loadCurrentLocation() {
+        viewModelScope.launch {
+            val location = locationTrackerRepo.getCurrentLocation()
+            _uiState.update { it.copy(currentLocation = location) }
+        }
+    }
+
+    fun selectMovementType(type: Int) {
+        _uiState.update { it.copy(selectedMovementType = type) }
+    }
+
+    fun selectRouteType(type: String) {
+        _uiState.update { it.copy(routeType = type) }
+    }
+
+    fun updateTargetDistance(meters: Int?) {
+        _uiState.update { it.copy(targetDistanceMeters = meters) }
+    }
+
+    fun updateTargetTime(minutes: Int?) {
+        _uiState.update { it.copy(targetTimeMinutes = minutes) }
+    }
+
+    // Добавление метки тапом по карте
+    fun addPin(lat: Double, lon: Double) {
+        val newPin = RoutePoint(lat = lat, lon = lon, name = "Метка ${_uiState.value.pins.size + 1}", duration = 0)
+        _uiState.update { it.copy(pins = it.pins + newPin) }
+    }
+
+    // Редактирование названия и длительности выбранной метки (экран SetupPin)
+    fun updatePin(index: Int, name: String, durationMinutes: Int) {
+        _uiState.update { state ->
+            val updatedPins = state.pins.mapIndexed { i, pin ->
+                if (i == index) pin.copy(name = name, duration = durationMinutes) else pin
+            }
+            state.copy(pins = updatedPins)
+        }
+    }
+
+    // Удаление одной метки
+    fun removePin(index: Int) {
+        _uiState.update { state ->
+            state.copy(pins = state.pins.filterIndexed { i, _ -> i != index })
+        }
+    }
+
+    // Удаление всех меток
+    fun clearAllPins() {
+        _uiState.update { it.copy(pins = emptyList()) }
+    }
+
+    // Построение маршрута
+    fun generateRoute() {
+        val state = _uiState.value
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            createRoute(
+                type = state.selectedMovementType,
+                distance = state.targetDistanceMeters,
+                time = state.targetTimeMinutes,
+                pins = state.pins.ifEmpty { null }
+            ).onSuccess { route ->
+                val finalRoute = route.copy(pathType = state.routeType)
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        currentRoute = finalRoute
+                    )
+                }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = error.localizedMessage ?: "Не удалось построить маршрут"
+                    )
+                }
+            }
+        }
+    }
+
+    // Кнопка GO (старт / завершение трекинга)
+    fun toggleTracking() {
+        val wasTracking = _uiState.value.isTracking
+        if (wasTracking) {
+            saveCurrentRoute()
+        }
+        _uiState.update { it.copy(isTracking = !wasTracking) }
+    }
+
+    fun saveCurrentRoute() {
+        val route = _uiState.value.currentRoute ?: return
+        viewModelScope.launch {
+            runCatching { routeRepo.saveRoute(route) }
+        }
+    }
+
+    fun resetRoute() {
+        _uiState.update { it.copy(currentRoute = null, isTracking = false) }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+}

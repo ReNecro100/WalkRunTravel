@@ -143,4 +143,17 @@ class AuthViewModel @Inject constructor(
     fun logOut() {
         _uiState.value = AuthScreenState()
     }
+    fun toggleNotifications(enabled: Boolean) {
+        _uiState.update { it.copy(notificationsEnabled = enabled) }
+    }
+
+    fun updateActivityStats(walks: Int, runs: Int, travels: Int) {
+        _uiState.update {
+            it.copy(
+                walksCount = walks,
+                runsCount = runs,
+                travelsCount = travels
+            )
+        }
+    }
 }
