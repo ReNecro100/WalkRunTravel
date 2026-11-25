@@ -12,7 +12,9 @@ data class RouteModel(
 )
 
 data class RoutePoint(
-    var lat: Double, var lon: Double
+    var lat: Double, var lon: Double,
+    var name: String?=null,
+    var duration: Int?=null,
 ){
     override fun toString() = "${lat} ${lon}"
 }
