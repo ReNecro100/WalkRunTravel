@@ -6,6 +6,7 @@ import android.graphics.Paint
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -51,20 +52,15 @@ fun MainScreen(
     var activeOverlay by remember { mutableStateOf(MainOverlayType.NONE) }
     var selectedPinIndex by remember { mutableStateOf<Int?>(null) }
 
-    // Запрашиваем текущую локацию при открытии главного экрана
     LaunchedEffect(Unit) {
         viewModel.loadCurrentLocation()
     }
 
-    // Создаём MapView один раз
     val mapView = remember { MapView(context) }
-
-    // Программная иконка для меток на карте (жёлтый круг с чёрной обводкой)
     val pinIconProvider = remember {
         ImageProvider.fromBitmap(createPinBitmap())
     }
 
-    // Управление жизненным циклом MapKit
     DisposableEffect(lifecycleOwner, mapView) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -85,7 +81,6 @@ fun MainScreen(
         }
     }
 
-    // Сильная ссылка на слушатель тапов по карте
     val mapInputListener = remember(activeOverlay) {
         object : InputListener {
             override fun onMapTap(map: Map, point: Point) {
@@ -99,12 +94,10 @@ fun MainScreen(
             override fun onMapLongTap(map: Map, point: Point) = Unit
         }
     }
-    // Слабая обёртка для MapKit
     val weakMapInputListener = remember(mapInputListener) {
         WeakReference<InputListener>(mapInputListener)
     }
 
-    // Сильная ссылка на слушатель клика по метке
     val placemarkTapListener = remember {
         MapObjectTapListener { mapObject, _ ->
             val index = mapObject.userData as? Int
@@ -115,12 +108,10 @@ fun MainScreen(
             true
         }
     }
-    // Слабая обёртка для MapKit
     val weakPlacemarkTapListener = remember(placemarkTapListener) {
         WeakReference<MapObjectTapListener>(placemarkTapListener)
     }
 
-    // Перемещаем камеру при получении локации (по умолчанию центр Нижнего Новгорода)
     LaunchedEffect(state.currentLocation) {
         val targetPoint = state.currentLocation?.let {
             Point(it.latitude, it.longitude)
@@ -131,12 +122,10 @@ fun MainScreen(
         )
     }
 
-    // Перерисовываем метки и линию маршрута при изменении стейта
     LaunchedEffect(state.pins, state.currentRoute) {
         val mapObjects = mapView.mapWindow.map.mapObjects
         mapObjects.clear()
 
-        // 1. Рисуем полилинию построенного маршрута
         val routePoints = state.currentRoute?.path
             ?.map { Point(it.lat, it.lon) }
             .orEmpty()
@@ -148,7 +137,6 @@ fun MainScreen(
             }
         }
 
-        // 2. Рисуем пользовательские метки
         state.pins.forEachIndexed { index, pin ->
             mapObjects.addPlacemark().apply {
                 geometry = Point(pin.lat, pin.lon)
@@ -179,24 +167,24 @@ fun MainScreen(
         bottomBar = {
             if (activeOverlay == MainOverlayType.PLACE_PIN || activeOverlay == MainOverlayType.SETUP_PIN) {
                 PinsBottomBar(
-                    hasSelectedPin = selectedPinIndex != null,
                     onBackClick = {
                         selectedPinIndex = null
                         activeOverlay = MainOverlayType.NONE
+                        if (state.pins.isNotEmpty()) {
+                            viewModel.generateRoute()
+                        }
                     },
-                    onBuildClick = {
+                    onDeleteAllClick = {
+                        viewModel.clearAllPins()
                         selectedPinIndex = null
-                        activeOverlay = MainOverlayType.NONE
-                        viewModel.generateRoute()
+                        activeOverlay = MainOverlayType.PLACE_PIN
                     },
-                    onDeleteActionClick = {
+                    onDeleteSelectedClick = {
                         val idx = selectedPinIndex
                         if (idx != null) {
                             viewModel.removePin(idx)
                             selectedPinIndex = null
                             activeOverlay = MainOverlayType.PLACE_PIN
-                        } else {
-                            viewModel.clearAllPins()
                         }
                     }
                 )
@@ -204,14 +192,24 @@ fun MainScreen(
                 MainBottomBar(
                     selectedMovementType = state.selectedMovementType,
                     isTracking = state.isTracking,
-                    onMenuClick = {
-                        activeOverlay = if (activeOverlay == MainOverlayType.OPTIONS_MENU) {
-                            MainOverlayType.NONE
-                        } else {
-                            MainOverlayType.OPTIONS_MENU
+                    isBackActionLeft = (activeOverlay == MainOverlayType.RANGE_TIME),
+                    onLeftClick = {
+                        activeOverlay = when (activeOverlay) {
+                            MainOverlayType.RANGE_TIME -> MainOverlayType.OPTIONS_MENU
+                            MainOverlayType.OPTIONS_MENU -> MainOverlayType.NONE
+                            else -> MainOverlayType.OPTIONS_MENU
                         }
                     },
-                    onGoClick = { viewModel.toggleTracking() },
+                    onGoClick = {
+                        if (activeOverlay == MainOverlayType.RANGE_TIME) {
+                            activeOverlay = MainOverlayType.NONE
+                            viewModel.generateRoute()
+                        } else if (state.currentRoute == null) {
+                            viewModel.generateRoute()
+                        } else {
+                            viewModel.toggleTracking()
+                        }
+                    },
                     onModeClick = {
                         activeOverlay = if (activeOverlay == MainOverlayType.MODE_SELECT) {
                             MainOverlayType.NONE
@@ -229,7 +227,7 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            // 1. Карта Yandex MapKit на весь экран
+            // 1. Карта Yandex MapKit
             AndroidView(
                 factory = {
                     mapView.apply {
@@ -243,7 +241,7 @@ fun MainScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // 2. Верхние кнопки над картой ("Сбросить" и "Обсудить", когда маршрут готов)
+            // 2. Кнопки сверху ("Сбросить" и "Обсудить"), когда маршрут построен
             if (state.currentRoute != null) {
                 Row(
                     modifier = Modifier
@@ -257,25 +255,29 @@ fun MainScreen(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surface,
                             contentColor = MaterialTheme.colorScheme.onSurface
-                        ),shape = RoundedCornerShape(6.dp),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                    ) {
-                        Text(text = "Сбросить", style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Button(
-                        onClick = { state.currentRoute?.let(onDiscussRouteClick) },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.secondary
                         ),
                         shape = RoundedCornerShape(6.dp),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
                     ) {
-                        Text(text = "Обсудить", style = MaterialTheme.typography.labelLarge)
+                        Text(text = "Сбросить", style = MaterialTheme.typography.bodyMedium)
+                    }
+
+                    if (state.selectedMovementType == 3) {
+                        Button(
+                            onClick = { state.currentRoute?.let(onDiscussRouteClick) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.secondary
+                            ),
+                            shape = RoundedCornerShape(6.dp),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                        ) {
+                            Text(text = "Обсудить", style = MaterialTheme.typography.labelLarge)
+                        }
                     }
                 }
             }
-// 3. Подсказка сверху при расстановке меток (PlacePin page)
+// 3. Плашка "Тапните чтобы разместить метку" (PlacePin page)
             if (activeOverlay == MainOverlayType.PLACE_PIN) {
                 Surface(
                     modifier = Modifier
@@ -286,29 +288,29 @@ fun MainScreen(
                     shadowElevation = 4.dp
                 ) {
                     Text(
-                        text = "Тапните по карте, чтобы разместить метку",
+                        text = "Тапните чтобы разместить метку",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     )
                 }
             }
-// 4. Всплывающие панели настройки маршрута внизу над баром
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 14.dp)
-            ) {
-                when (activeOverlay) {
-                    MainOverlayType.MODE_SELECT -> ModeSelectOverlay(
+// 4. Позиционирование оверлеев строго по макету
+            when (activeOverlay) {
+                MainOverlayType.MODE_SELECT -> {
+                    ModeSelectOverlay(
                         selectedType = state.selectedMovementType,
                         onSelectType = { type ->
                             viewModel.selectMovementType(type)
                             activeOverlay = MainOverlayType.NONE
                         },
-                        onBackClick = { activeOverlay = MainOverlayType.NONE }
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = 16.dp, bottom = 12.dp)
                     )
-                    MainOverlayType.OPTIONS_MENU -> ModeOptionsOverlay(
+                }
+                MainOverlayType.OPTIONS_MENU -> {
+                    ModeOptionsOverlay(
                         selectedMovementType = state.selectedMovementType,
                         onPlanClick = {
                             activeOverlay = MainOverlayType.NONE
@@ -316,38 +318,41 @@ fun MainScreen(
                         },
                         onRangeTimeClick = { activeOverlay = MainOverlayType.RANGE_TIME },
                         onPinsClick = { activeOverlay = MainOverlayType.PLACE_PIN },
-                        onBackClick = { activeOverlay = MainOverlayType.NONE }
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(start = 16.dp, bottom = 12.dp)
                     )
-                    MainOverlayType.RANGE_TIME -> RangeTimeOverlay(
+                }
+                MainOverlayType.RANGE_TIME -> {
+                    RangeTimeOverlay(
                         state = state,
                         viewModel = viewModel,
-                        onBuildClick = {
-                            activeOverlay = MainOverlayType.NONE
-                            viewModel.generateRoute()
-                        },
-                        onBackClick = { activeOverlay = MainOverlayType.OPTIONS_MENU }
+                        modifier = Modifier.align(Alignment.Center)
                     )
-                    MainOverlayType.SETUP_PIN -> {
-                        val idx = selectedPinIndex
-                        val pin = idx?.let { state.pins.getOrNull(it) }
-                        if (idx != null && pin != null) {
-                            SetupPinOverlay(
-                                pinIndex = idx,
-                                pin = pin,
-                                onSavePin = { name, duration ->
-                                    viewModel.updatePin(idx, name, duration)
-                                },
-                                onClose = {
-                                    selectedPinIndex = null
-                                    activeOverlay = MainOverlayType.PLACE_PIN
-                                }
-                            )
-                        }
-                    }
-                    else -> Unit
                 }
+                MainOverlayType.SETUP_PIN -> {
+                    val idx = selectedPinIndex
+                    val pin = idx?.let { state.pins.getOrNull(it) }
+                    if (idx != null && pin != null) {
+                        SetupPinOverlay(
+                            pinIndex = idx,
+                            pin = pin,
+                            onSavePin = { name, duration ->
+                                viewModel.updatePin(idx, name, duration)
+                            },
+                            onClose = {
+                                selectedPinIndex = null
+                                activeOverlay = MainOverlayType.PLACE_PIN
+                            },
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .offset(y = (-65).dp)
+                        )
+                    }
+                }
+                else -> Unit
             }
-// 5. Оверлей загрузки или ошибки поверх карты
+// 5. Индикатор загрузки или ошибки
             if (state.isLoading || state.errorMessage != null) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -372,7 +377,8 @@ fun MainScreen(
 private fun MainBottomBar(
     selectedMovementType: Int,
     isTracking: Boolean,
-    onMenuClick: () -> Unit,
+    isBackActionLeft: Boolean,
+    onLeftClick: () -> Unit,
     onGoClick: () -> Unit,
     onModeClick: () -> Unit
 ) {
@@ -394,9 +400,9 @@ private fun MainBottomBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             BottomCircleButton(
-                icon = Icons.Default.Menu,
-                label = "Меню",
-                onClick = onMenuClick
+                icon = if (isBackActionLeft) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
+                label = if (isBackActionLeft) "Обратно" else "Меню",
+                onClick = onLeftClick
             )
             Button(
                 onClick = onGoClick,
@@ -425,20 +431,18 @@ private fun MainBottomBar(
     }
 }
 private fun createPinBitmap(): Bitmap {
-    val size = 48
+    val size = 54
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.parseColor("#F5B800")
+        color = android.graphics.Color.BLACK
         style = Paint.Style.FILL
     }
-    val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.BLACK
-        style = Paint.Style.STROKE
-        strokeWidth = 4f
+    val innerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE
+        style = Paint.Style.FILL
     }
-    val radius = size / 2f - 4f
-    canvas.drawCircle(size / 2f, size / 2f, radius, fillPaint)
-    canvas.drawCircle(size / 2f, size / 2f, radius, strokePaint)
+    canvas.drawCircle(size / 2f, size / 2f, size / 2f - 4f, fillPaint)
+    canvas.drawCircle(size / 2f, size / 2f, size / 5f, innerPaint)
     return bitmap
 }

@@ -86,7 +86,8 @@ class MainViewModel @Inject constructor(
                 type = state.selectedMovementType,
                 distance = state.targetDistanceMeters,
                 time = state.targetTimeMinutes,
-                pins = state.pins.ifEmpty { null }
+                pins = state.pins.ifEmpty { null },
+                pathType = state.routeType
             ).onSuccess { route ->
                 val finalRoute = route.copy(pathType = state.routeType)
                 _uiState.update {

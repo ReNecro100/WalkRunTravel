@@ -2,9 +2,7 @@ package com.example.walkruntravelapp.domain.usecase
 
 import com.example.walkruntravelapp.domain.model.RouteModel
 import com.example.walkruntravelapp.domain.model.RoutePoint
-import com.example.walkruntravelapp.domain.repository.AIResponseRepo
 import com.example.walkruntravelapp.domain.repository.RouteRepo
-import java.util.Date
 import javax.inject.Inject
 
 class CreateRoute @Inject constructor(
@@ -14,34 +12,37 @@ class CreateRoute @Inject constructor(
         type: Int,
         distance: Int?,
         time: Int?,
-        pins: List<RoutePoint>?
-    ) : Result<RouteModel> {
+        pins: List<RoutePoint>?,
+        pathType: String = "Круг"
+    ): Result<RouteModel> {
 
-        var bestLoss = Int.MAX_VALUE
+        var bestLoss = Long.MAX_VALUE
         var bestRoute: RouteModel? = null
 
         repeat(5) {
-            // 1. Получаем Result из репозитория
-            val routeResult = routeRepo.generateRoute(type, distance, time, pins)
+            val routeResult = routeRepo.generateRoute(type, distance, time, pins, pathType)
 
-            // Если репозиторий вернул ошибку, прерываем цикл и возвращаем ошибку наверх
             if (routeResult.isFailure) {
                 return routeResult
             }
 
             val newRoute = routeResult.getOrNull() ?: return@repeat
 
-            // Используем безопасную проверку на пустой список
             if (newRoute.path.isNullOrEmpty()) {
                 return@repeat
             }
 
-            var currentLoss = Int.MAX_VALUE
+            var currentLoss = Long.MAX_VALUE
             if (distance != null) {
                 currentLoss = minOf(currentLoss, mse(distance, newRoute.distanceMeters))
             }
             if (time != null) {
-                currentLoss = minOf(currentLoss, mse(time, newRoute.durationSeconds))
+                // Переводим минуты в секунды для корректного сравнения с durationSeconds
+                currentLoss = minOf(currentLoss, mse(time * 60, newRoute.durationSeconds))
+            }
+            // Если ни дистанция, ни время не заданы (например, только метки) — берём первый валидный маршрут
+            if (distance == null && time == null && bestRoute == null) {
+                bestRoute = newRoute
             }
 
             if (currentLoss < bestLoss) {
@@ -50,13 +51,14 @@ class CreateRoute @Inject constructor(
             }
         }
 
-        // Если ни один маршрут не сгенерировался, возвращаем ошибку
         val routeToSave = bestRoute ?: return Result.failure(Exception("Не удалось сгенерировать подходящий маршрут"))
 
-        // 2. Сохраняем и возвращаем Result сохранения
-        //return routeRepo.saveRoute(routeToSave)
         return Result.success(routeToSave)
     }
 
-    private fun mse(yActual: Int, yPred: Int): Int = (yActual - yPred) * (yActual - yPred)
+    // Используем Long, чтобы при больших дистанциях (например, 5000 м) квадрат разности не переполнял Int
+    private fun mse(yActual: Int, yPred: Int): Long {
+        val diff = (yActual - yPred).toLong()
+        return diff * diff
+    }
 }
