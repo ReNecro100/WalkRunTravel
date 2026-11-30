@@ -7,19 +7,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.walkruntravelapp.BuildConfig
-import com.example.walkruntravelapp.presentation.ui.screens.AuthScreen
-import com.example.walkruntravelapp.presentation.ui.screens.ForecastScreen
-import com.example.walkruntravelapp.presentation.ui.screens.MainScreen
-import com.example.walkruntravelapp.presentation.ui.screens.ProfileScreen
+import com.example.walkruntravelapp.presentation.ui.screens.*
 import com.example.walkruntravelapp.presentation.ui.theme.WalkRunTravelAppTheme
-import com.example.walkruntravelapp.presentation.viewmodel.AuthViewModel
-import com.example.walkruntravelapp.presentation.viewmodel.ForecastViewModel
-import com.example.walkruntravelapp.presentation.viewmodel.MainViewModel
+import com.example.walkruntravelapp.presentation.viewmodel.*
 import com.yandex.mapkit.MapKitFactory
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -29,6 +25,8 @@ class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels()
     private val forecastViewModel: ForecastViewModel by viewModels()
     private val mainViewModel: MainViewModel by viewModels()
+    private val planViewModel: PlanViewModel by viewModels()
+    private val chatViewModel: ChatViewModel by viewModels()
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -56,8 +54,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             WalkRunTravelAppTheme {
-                // После входа открываем сразу главный экран с картой ("main")
                 var currentScreen by remember { mutableStateOf("auth") }
+                val authState by authViewModel.uiState.collectAsState()
 
                 when (currentScreen) {
                     "auth" -> AuthScreen(
@@ -69,15 +67,18 @@ class MainActivity : ComponentActivity() {
                         viewModel = mainViewModel,
                         onWeatherClick = { currentScreen = "forecast" },
                         onProfileClick = { currentScreen = "profile" },
-                        onPlanClick = { /* Следующим шагом подключим PlanScreen */ },
-                        onDiscussRouteClick = { /* Следующим шагом подключим ChatScreen */ }
+                        onPlanClick = { currentScreen = "plan" },
+                        onDiscussRouteClick = { route ->
+                            chatViewModel.startRouteDiscussion(route)
+                            currentScreen = "chat"
+                        }
                     )
 
                     "profile" -> ProfileScreen(
                         viewModel = authViewModel,
                         onWeatherClick = { currentScreen = "forecast" },
                         onBackClick = { currentScreen = "main" },
-                        onRunningPlanClick = { /* Следующим шагом подключим PlanScreen */ },
+                        onRunningPlanClick = { currentScreen = "plan" },
                         onBuildRouteClick = { currentScreen = "main" },
                         onLogoutSuccess = { currentScreen = "auth" }
                     )
@@ -88,24 +89,29 @@ class MainActivity : ComponentActivity() {
                         onProfileClick = { currentScreen = "profile" },
                         onBuildRouteClick = { currentScreen = "main" }
                     )
+
+                    "plan" -> PlanScreen(
+                        viewModel = planViewModel,
+                        currentUser = authState.currentUser,
+                        onWeatherClick = { currentScreen = "forecast" },
+                        onProfileClick = { currentScreen = "profile" },
+                        onBackClick = { currentScreen = "main" },
+                        onStartDayRoute = { distanceMeters ->
+                            mainViewModel.selectMovementType(2)
+                            mainViewModel.updateTargetDistance(distanceMeters)
+                            mainViewModel.generateRoute()
+                            currentScreen = "main"
+                        }
+                    )
+
+                    "chat" -> ChatScreen(
+                        viewModel = chatViewModel,
+                        onWeatherClick = { currentScreen = "forecast" },
+                        onProfileClick = { currentScreen = "profile" },
+                        onBackClick = { currentScreen = "main" }
+                    )
                 }
             }
         }
     }
 }
-
-
-
-
-//-- Разрешаем авторизованным пользователям добавлять свой профиль
-//CREATE POLICY "Users can insert own profile"
-//ON public.profiles FOR INSERT
-//TO authenticated
-//WITH CHECK (auth.uid() = id);
-//
-//-- Разрешаем пользователям читать свой профиль при входе
-//CREATE POLICY "Users can select own profile"
-//ON public.profiles FOR SELECT
-//TO authenticated
-//USING (auth.uid() = id);
-
