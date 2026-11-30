@@ -24,6 +24,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.cos
 import kotlin.math.sin
+import com.yandex.mapkit.transport.masstransit.FitnessOptions
 
 @Singleton
 class MapsAPI @Inject constructor(
@@ -60,7 +61,7 @@ class MapsAPI @Inject constructor(
         val session = pedestrianRouter.requestRoutes(
             requestPoints,
             TimeOptions(),
-            RouteOptions(),
+            RouteOptions(FitnessOptions(false, false)),
             object : Session.RouteListener {
                 override fun onMasstransitRoutes(routes: MutableList<Route>) {
                     val bestRoute = routes.firstOrNull()
@@ -144,16 +145,21 @@ class MapsAPI @Inject constructor(
     }
 
     fun generateLoopWaypoints(start: Point, targetDistanceMeters: Int): List<Point> {
-        val radiusMeters = (targetDistanceMeters / (2 * Math.PI)) * 0.75
+        // Для квадрата/круга из 4 точек периметр ≈ 4 * sqrt(2) * R ≈ 5.65 * R
+        // С поправкой на реальные улицы (коэффициент 0.7) берём R = distance / 7.5
+        val radiusMeters = (targetDistanceMeters / 7.5).coerceAtLeast(150.0)
         val latOffset = radiusMeters / 111_320.0
         val lonOffset = radiusMeters / (111_320.0 * cos(Math.toRadians(start.latitude)))
 
-        val p1 = Point(start.latitude + latOffset, start.longitude)
-        val p2 = Point(start.latitude, start.longitude + lonOffset)
-        val p3 = Point(start.latitude - latOffset * 0.5, start.longitude - lonOffset * 0.5)
+        // 4 точки по сторонам света (Север -> Восток -> Юг -> Запад -> возврат в Старт)
+        val north = Point(start.latitude + latOffset, start.longitude)
+        val east = Point(start.latitude, start.longitude + lonOffset)
+        val south = Point(start.latitude - latOffset, start.longitude)
+        val west = Point(start.latitude, start.longitude - lonOffset)
 
-        return listOf(start, p1, p2, p3, start)
+        return listOf(start, north, east, south, west, start)
     }
+
 
     fun generateLinearWaypoints(start: Point, targetDistanceMeters: Int): List<Point> {
         val straightDistance = targetDistanceMeters * 0.75

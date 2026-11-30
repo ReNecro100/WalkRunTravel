@@ -55,7 +55,8 @@ class RouteRepoImpl @Inject constructor(
         type: Int,
         distance: Int?,
         time: Int?,
-        pins: List<RoutePoint>?
+        pins: List<RoutePoint>?,
+        pathType: String
     ): Result<RouteModel> = runCatching {
         val currentLoc = getCurrentLocation()
             ?: throw IllegalStateException("Не удалось определить текущую геопозицию")
@@ -78,13 +79,19 @@ class RouteRepoImpl @Inject constructor(
                 customPins.first().lat == customPins.last().lat &&
                 customPins.first().lon == customPins.last().lon
 
-        val waypoints = if (customPins.isNotEmpty()) {
-            buildList {
+        val waypoints = when {
+            customPins.isNotEmpty() -> buildList {
                 add(startPoint)
                 addAll(customPins.map { it.toYandexPoint() })
             }
+            pathType == "Линия" -> mapsAPI.generateLinearWaypoints(startPoint, targetDistance)
+            else -> mapsAPI.generateLoopWaypoints(startPoint, targetDistance)
+        }
+
+        val effectivePathType = if (customPins.isNotEmpty()) {
+            if (isLoop) "Круг" else "Линия"
         } else {
-            mapsAPI.generateLoopWaypoints(startPoint, targetDistance)
+            pathType
         }
 
         val mapResult = mapsAPI.buildRoute(
@@ -94,7 +101,7 @@ class RouteRepoImpl @Inject constructor(
 
         mapResult.toDomain(
             movementType = type,
-            pathType = if (isLoop || customPins.isEmpty()) "Круг" else "Линия",
+            pathType = effectivePathType,
             customPins = customPins
         )
     }

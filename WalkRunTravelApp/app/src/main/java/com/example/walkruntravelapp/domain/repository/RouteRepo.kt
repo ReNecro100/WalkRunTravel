@@ -4,7 +4,13 @@ import com.example.walkruntravelapp.domain.model.RouteModel
 import com.example.walkruntravelapp.domain.model.RoutePoint
 
 interface RouteRepo {
-    suspend fun generateRoute(type: Int, distance: Int?, time: Int?, pins: List<RoutePoint>?): Result<RouteModel>
+    suspend fun generateRoute(
+        type: Int,
+        distance: Int? = null,
+        time: Int? = null,
+        pins: List<RoutePoint>? = null,
+        pathType: String = "Круг"
+    ): Result<RouteModel>
 
     suspend fun saveRoute(route: RouteModel)
 }
