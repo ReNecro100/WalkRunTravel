@@ -72,6 +72,7 @@ class RouteRepoImpl @Inject constructor(
                 movementType = type,
                 pinsStayMinutes = pinsStayMinutes
             )
+            type == 3 -> 50_000
             else -> 1500
         }
 
@@ -84,14 +85,18 @@ class RouteRepoImpl @Inject constructor(
                 add(startPoint)
                 addAll(customPins.map { it.toYandexPoint() })
             }
+            type == 3 -> {
+                val randomCity = mapsAPI.findRandomCityPoint(startPoint, targetDistance)
+                listOf(startPoint, randomCity)
+            }
             pathType == "Линия" -> mapsAPI.generateLinearWaypoints(startPoint, targetDistance)
             else -> mapsAPI.generateLoopWaypoints(startPoint, targetDistance)
         }
 
-        val effectivePathType = if (customPins.isNotEmpty()) {
-            if (isLoop) "Круг" else "Линия"
-        } else {
-            pathType
+        val effectivePathType = when {
+            customPins.isNotEmpty() -> if (isLoop) "Круг" else "Линия"
+            type == 3 -> "Линия"
+            else -> pathType
         }
 
         val mapResult = mapsAPI.buildRoute(
@@ -105,6 +110,11 @@ class RouteRepoImpl @Inject constructor(
             customPins = customPins
         )
     }
+
+    override suspend fun getPlaceName(lat: Double, lon: Double): String? {
+        return mapsAPI.reverseGeocodeCity(Point(lat, lon))
+    }
+
 
     override suspend fun saveRoute(route: RouteModel) {
         val userId = remoteDao.getCurrentUserId()

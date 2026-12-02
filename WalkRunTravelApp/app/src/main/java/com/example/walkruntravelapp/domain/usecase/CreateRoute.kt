@@ -15,34 +15,36 @@ class CreateRoute @Inject constructor(
         pins: List<RoutePoint>?,
         pathType: String = "Круг"
     ): Result<RouteModel> {
+        val attempts = when {
+            type == 3 -> 2
+            else -> 5
+        }
 
         var bestLoss = Long.MAX_VALUE
         var bestRoute: RouteModel? = null
+        var lastError: Throwable? = null
 
-        repeat(5) {
+        repeat(attempts) {
             val routeResult = routeRepo.generateRoute(type, distance, time, pins, pathType)
 
-            if (routeResult.isFailure) {
-                return routeResult
-            }
-
-            val newRoute = routeResult.getOrNull() ?: return@repeat
-
-            if (newRoute.path.isNullOrEmpty()) {
+            routeResult.onFailure { error ->
+                lastError = error
                 return@repeat
             }
 
+            val newRoute = routeResult.getOrNull() ?: return@repeat
+            if (newRoute.path.isNullOrEmpty()) return@repeat
+
             var currentLoss = Long.MAX_VALUE
-            if (distance != null) {
+            if (distance != null && distance > 0) {
                 currentLoss = minOf(currentLoss, mse(distance, newRoute.distanceMeters))
             }
-            if (time != null) {
-                // Переводим минуты в секунды для корректного сравнения с durationSeconds
+            if (time != null && time > 0) {
                 currentLoss = minOf(currentLoss, mse(time * 60, newRoute.durationSeconds))
             }
-            // Если ни дистанция, ни время не заданы (например, только метки) — берём первый валидный маршрут
-            if (distance == null && time == null && bestRoute == null) {
-                bestRoute = newRoute
+
+            if ((distance == null || distance <= 0) && (time == null || time <= 0)) {
+                return Result.success(newRoute)
             }
 
             if (currentLoss < bestLoss) {
@@ -51,12 +53,12 @@ class CreateRoute @Inject constructor(
             }
         }
 
-        val routeToSave = bestRoute ?: return Result.failure(Exception("Не удалось сгенерировать подходящий маршрут"))
+        val routeToSave = bestRoute
+            ?: return Result.failure(lastError ?: Exception("Не удалось сгенерировать подходящий маршрут"))
 
         return Result.success(routeToSave)
     }
 
-    // Используем Long, чтобы при больших дистанциях (например, 5000 м) квадрат разности не переполнял Int
     private fun mse(yActual: Int, yPred: Int): Long {
         val diff = (yActual - yPred).toLong()
         return diff * diff
