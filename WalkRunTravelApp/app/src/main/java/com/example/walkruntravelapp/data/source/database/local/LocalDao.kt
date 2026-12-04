@@ -32,7 +32,7 @@ interface LocalDao {
     fun getProfile(userId: String): Flow<ProfileEntity?>
 
     /** Обновление пользователя (upsert — вставка или обновление) */
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertProfile(profile: ProfileEntity)
 
     // ═══════════════════════════════════════════════════════════
@@ -74,4 +74,13 @@ interface LocalDao {
     /** Взятие всех данных из RouteTypes */
     @Query("SELECT * FROM routetypes ORDER BY name ASC")
     fun getAllRouteTypes(): Flow<List<RouteTypeEntity>>
+
+    /** Взятие сообщений конкретного пользователя по порядку отправки */
+    @Query("SELECT * FROM chats WHERE user_id = :userId ORDER BY sent_at ASC, id ASC")
+    fun getChatsByUser(userId: String): Flow<List<ChatEntity>>
+
+    /** Очистка истории чата пользователя (например, при обсуждении нового маршрута) */
+    @Query("DELETE FROM chats WHERE user_id = :userId")
+    suspend fun clearChatsByUser(userId: String)
+
 }

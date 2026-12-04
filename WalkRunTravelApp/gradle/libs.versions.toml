@@ -21,6 +21,8 @@ supabase = "3.1.4"
 ktor = "3.1.2" # Движок, который использует supabase-kt под капотом
 
 [libraries]
+yandex-authsdk = { group = "com.yandex.android", name = "authsdk", version = "3.3.0" }
+androidx-room3-compiler = { group = "androidx.room3", name = "room3-compiler", version.ref = "room3Runtime" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

@@ -34,7 +34,9 @@ android {
         val supabaseUrl = localProperties.getProperty("SUPABASE_URL")
         val supabaseAnonKey = localProperties.getProperty("SUPABASE_ANON_KEY")
         val mapkitSdkAnonKey = localProperties.getProperty("MAPKIT_SDK_ANON_KEY")
+        val yandexClientId = localProperties.getProperty("YANDEX_CLIENT_ID") ?: ""
 
+        manifestPlaceholders["YANDEX_CLIENT_ID"] = yandexClientId
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
         buildConfigField("String", "MAPKIT_SDK_ANON_KEY", "\"$mapkitSdkAnonKey\"")
@@ -58,6 +60,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.yandex.authsdk)
     implementation(libs.androidx.room3.runtime)
     implementation(libs.play.services.location)
     implementation(platform(libs.androidx.compose.bom))
@@ -78,6 +81,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.androidx.room3.compiler)
     implementation(libs.androidx.hilt.navigation.compose) // Для работы с Compose
     implementation(libs.okhttp.core)
     implementation(libs.okhttp.logging)

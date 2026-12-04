@@ -24,6 +24,13 @@ import com.example.walkruntravelapp.presentation.ui.components.*
 import com.example.walkruntravelapp.presentation.ui.state.ChatUiMessage
 import com.example.walkruntravelapp.presentation.ui.theme.SurfaceVariantLight
 import com.example.walkruntravelapp.presentation.viewmodel.ChatViewModel
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+
 
 @Composable
 fun ChatScreen(
@@ -90,6 +97,17 @@ fun ChatScreen(
                             )
                         }
                     }
+                    if (state.errorMessage != null) {
+                        item {
+                            Text(
+                                text = "Ошибка: ${state.errorMessage}",
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
+                        }
+                    }
+
                 }
             }
         }
@@ -103,6 +121,7 @@ private fun ChatBubbleRow(message: ChatUiMessage) {
         horizontalArrangement = if (message.isUser) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
     ) {
+
         if (!message.isUser) {
             Surface(
                 shape = CircleShape,
@@ -132,7 +151,7 @@ private fun ChatBubbleRow(message: ChatUiMessage) {
             modifier = Modifier.widthIn(max = 260.dp)
         ) {
             Text(
-                text = message.text,
+                text = parseSimpleMarkdown(message.text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
@@ -214,6 +233,52 @@ private fun ChatBottomBar(
                     modifier = Modifier.padding(8.dp)
                 )
             }
+        }
+    }
+}
+
+private fun parseSimpleMarkdown(text: String): AnnotatedString {
+    // Убираем решётки заголовков (### Заголовок -> **Заголовок**) и чистим маркеры списков
+    val cleanedLines = text.lines().joinToString("\n") { line ->
+        val trimmed = line.trimStart()
+        when {
+            trimmed.startsWith("### ") -> "**${trimmed.removePrefix("### ")}**"
+            trimmed.startsWith("## ") -> "**${trimmed.removePrefix("## ")}**"
+            trimmed.startsWith("# ") -> "**${trimmed.removePrefix("# ")}**"
+            trimmed.startsWith("* ") -> "• ${trimmed.removePrefix("* ")}"
+            trimmed.startsWith("- ") -> "• ${trimmed.removePrefix("- ")}"
+            else -> line
+        }
+    }
+
+    return buildAnnotatedString {
+        // Ищем **жирный** и *курсив*
+        val regex = Regex("""\*\*(.+?)\*\*|\*(.+?)\*""")
+        var lastIndex = 0
+
+        for (match in regex.findAll(cleanedLines)) {
+            append(cleanedLines.substring(lastIndex, match.range.first))
+
+            val boldText = match.groups[1]?.value
+            val italicText = match.groups[2]?.value
+
+            when {
+                boldText != null -> {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                        append(boldText)
+                    }
+                }
+                italicText != null -> {
+                    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
+                        append(italicText)
+                    }
+                }
+            }
+            lastIndex = match.range.last + 1
+        }
+
+        if (lastIndex < cleanedLines.length) {
+            append(cleanedLines.substring(lastIndex))
         }
     }
 }

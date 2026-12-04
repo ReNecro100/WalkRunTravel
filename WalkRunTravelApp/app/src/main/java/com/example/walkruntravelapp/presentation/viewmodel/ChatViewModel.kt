@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.walkruntravelapp.domain.model.RouteModel
 import com.example.walkruntravelapp.domain.repository.AIResponseRepo
 import com.example.walkruntravelapp.domain.usecase.PlanTravel
+import com.example.walkruntravelapp.domain.usecase.chat.ClearChatHistoryUseCase
+import com.example.walkruntravelapp.domain.usecase.chat.ObserveChatHistoryUseCase
+import com.example.walkruntravelapp.domain.usecase.chat.SendChatMessageUseCase
 import com.example.walkruntravelapp.presentation.ui.state.ChatScreenState
 import com.example.walkruntravelapp.presentation.ui.state.ChatUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,12 +20,30 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ChatViewModel @Inject constructor(
-    private val aiResponseRepo: AIResponseRepo,
+    private val sendChatMessage: SendChatMessageUseCase,
+    private val observeChatHistory: ObserveChatHistoryUseCase,
+    private val clearChatHistory: ClearChatHistoryUseCase,
     private val planTravel: PlanTravel
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatScreenState())
     val uiState: StateFlow<ChatScreenState> = _uiState.asStateFlow()
+
+    private var lastDiscussedRouteKey: String? = null
+
+    init {
+        viewModelScope.launch {
+            observeChatHistory().collect { history ->
+                _uiState.update { state ->
+                    state.copy(
+                        messages = history.map { (text, isUser) ->
+                            ChatUiMessage(text = text, isUser = isUser)
+                        }
+                    )
+                }
+            }
+        }
+    }
 
     fun updateInputText(value: String) {
         _uiState.update { it.copy(inputText = value) }
@@ -30,12 +51,10 @@ class ChatViewModel @Inject constructor(
 
     fun sendMessage() {
         val text = _uiState.value.inputText.trim()
-        if (text.isBlank()) return
+        if (text.isBlank() || _uiState.value.isLoading) return
 
-        val userMsg = ChatUiMessage(text = text, isUser = true)
         _uiState.update {
             it.copy(
-                messages = it.messages + userMsg,
                 inputText = "",
                 isLoading = true,
                 errorMessage = null
@@ -43,15 +62,9 @@ class ChatViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            aiResponseRepo.getResponse(text)
-                .onSuccess { aiResponse ->
-                    val botMsg = ChatUiMessage(text = aiResponse.message, isUser = false)
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            messages = it.messages + botMsg
-                        )
-                    }
+            sendChatMessage(text)
+                .onSuccess {
+                    _uiState.update { it.copy(isLoading = false) }
                 }
                 .onFailure { error ->
                     _uiState.update {
@@ -64,32 +77,31 @@ class ChatViewModel @Inject constructor(
         }
     }
 
-    // Запуск обсуждения маршрута по нажатию «Обсудить» на главном экране
     fun startRouteDiscussion(route: RouteModel) {
-        val introMsg = ChatUiMessage(
-            text = "Обсудим мой маршрут (${route.pathType}, ${route.distanceMeters} м)",
-            isUser = true
-        )
+        val routeKey = "${route.createdAt.time}_${route.distanceMeters}_${route.path?.lastOrNull()}"
+
+        // Если этот же маршрут уже обсуждается или его история уже есть — не дублируем запрос
+        if (routeKey == lastDiscussedRouteKey && _uiState.value.messages.isNotEmpty()) {
+            return
+        }
+
+        lastDiscussedRouteKey = routeKey
+
         _uiState.update {
             it.copy(
-                messages = it.messages + introMsg,
                 isLoading = true,
                 errorMessage = null
             )
         }
 
         viewModelScope.launch {
+            clearChatHistory()
             planTravel(route)
-                .onSuccess { reply ->
-                    val botMsg = ChatUiMessage(text = reply, isUser = false)
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            messages = it.messages + botMsg
-                        )
-                    }
+                .onSuccess {
+                    _uiState.update { it.copy(isLoading = false) }
                 }
                 .onFailure { error ->
+                    lastDiscussedRouteKey = null
                     _uiState.update {
                         it.copy(
                             isLoading = false,
