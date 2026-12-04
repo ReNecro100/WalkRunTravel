@@ -4,6 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.walkruntravelapp.domain.model.UserDataModel
 import com.example.walkruntravelapp.domain.repository.UserDataRepo
+import com.example.walkruntravelapp.domain.usecase.auth.LogInUseCase
+import com.example.walkruntravelapp.domain.usecase.auth.LogInWithYandexUseCase
+import com.example.walkruntravelapp.domain.usecase.auth.LogOutUseCase
+import com.example.walkruntravelapp.domain.usecase.auth.RestoreSessionUseCase
+import com.example.walkruntravelapp.domain.usecase.auth.SignInUseCase
 import com.example.walkruntravelapp.presentation.ui.state.AuthScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,11 +22,40 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val userDataRepo: UserDataRepo
-) : ViewModel() {
+    private val logInUseCase: LogInUseCase,
+    private val signInUseCase: SignInUseCase,
+    private val logInWithYandexUseCase: LogInWithYandexUseCase,
+    private val restoreSessionUseCase: RestoreSessionUseCase,
+    private val logOutUseCase: LogOutUseCase
+) : ViewModel()
+ {
+    private fun checkExistingSession() {
+        viewModelScope.launch {
+            restoreSessionUseCase()
+                .onSuccess { restoredUser ->
+                    _uiState.update {
+                        it.copy(
+                            isCheckingSession = false,
+                            currentUser = restoredUser
+                        )
+                    }
+                }
+                .onFailure {
+                    _uiState.update {
+                        it.copy(
+                            isCheckingSession = false,
+                            currentUser = null
+                        )
+                    }
+                }
+        }
+    }
 
     private val _uiState = MutableStateFlow(AuthScreenState())
     val uiState: StateFlow<AuthScreenState> = _uiState.asStateFlow()
+    init {
+        checkExistingSession()
+    }
 
     // Обновление полей ввода
     fun updateLogin(value: String) {
@@ -65,7 +99,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            userDataRepo.logIn(
+            logInUseCase(
                 login = currentState.login.trim(),
                 password = currentState.password
             ).onSuccess { user ->
@@ -113,7 +147,7 @@ class AuthViewModel @Inject constructor(
                 createdAt = Date()
             )
 
-            userDataRepo.signIn(
+            signInUseCase(
                 user = newUser,
                 password = currentState.password
             ).onSuccess { createdUser ->
@@ -141,8 +175,12 @@ class AuthViewModel @Inject constructor(
 
     // Выход из аккаунта (пригодится в профиле)
     fun logOut() {
-        _uiState.value = AuthScreenState()
+        viewModelScope.launch {
+            logOutUseCase()
+            _uiState.value = AuthScreenState(isCheckingSession = false)
+        }
     }
+
     fun toggleNotifications(enabled: Boolean) {
         _uiState.update { it.copy(notificationsEnabled = enabled) }
     }
@@ -156,4 +194,32 @@ class AuthViewModel @Inject constructor(
             )
         }
     }
+
+    fun logInWithYandex() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            logInWithYandexUseCase()
+                .onSuccess { user ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            currentUser = user
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    if (error.message?.contains("отменена", ignoreCase = true) == true) {
+                        _uiState.update { it.copy(isLoading = false) }
+                    } else {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                errorMessage = error.localizedMessage ?: "Ошибка входа через Яндекс ID"
+                            )
+                        }
+                    }
+                }
+        }
+    }
+
 }

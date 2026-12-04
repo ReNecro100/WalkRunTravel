@@ -35,6 +35,13 @@ class RemoteDao @Inject constructor(
         auth.signOut()
     }
 
+    // Ожидаем восстановления сохранённой сессии из локального хранилища при старте приложения
+    suspend fun awaitSessionAndGetUserId(): String? {
+        auth.awaitInitialization()
+        return auth.currentUserOrNull()?.id
+    }
+
+
     // Доступ ко всем 7 таблицам по схеме БД
     fun profilesTable() = postgrest.from("profiles")
     fun routesTable() = postgrest.from("routes")
