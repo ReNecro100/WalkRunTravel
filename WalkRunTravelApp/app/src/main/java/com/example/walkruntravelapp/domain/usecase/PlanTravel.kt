@@ -3,6 +3,7 @@ package com.example.walkruntravelapp.domain.usecase
 import com.example.walkruntravelapp.domain.model.RouteModel
 import com.example.walkruntravelapp.domain.repository.AIResponseRepo
 import com.example.walkruntravelapp.domain.repository.RouteRepo
+import java.util.Locale
 import javax.inject.Inject
 
 class PlanTravel @Inject constructor(
@@ -11,24 +12,23 @@ class PlanTravel @Inject constructor(
 ) {
     suspend operator fun invoke(travelRoute: RouteModel): Result<String> {
         val lastPoint = travelRoute.path?.lastOrNull()
-            ?: return Result.failure(IllegalArgumentException("Ошибка: маршрут не содержит точек"))
+            ?: return Result.failure(IllegalArgumentException("Маршрут не содержит точек"))
 
         val placeName = lastPoint.name?.takeIf { it.isNotBlank() }
             ?: routeRepo.getPlaceName(lastPoint.lat, lastPoint.lon)
 
-        val locationDescription = if (!placeName.isNullOrBlank()) {
-            "$placeName (координаты: ${lastPoint.lat}, ${lastPoint.lon})"
+        val distanceKm = String.format(Locale.US, "%.1f", travelRoute.distanceMeters / 1000.0)
+
+        val destinationText = if (!placeName.isNullOrBlank()) {
+            "$placeName (дистанция маршрута — $distanceKm км)"
         } else {
-            "координатам ${lastPoint.lat}, ${lastPoint.lon}"
+            "населённый пункт по координатам ${lastPoint.lat}, ${lastPoint.lon} (дистанция — $distanceKm км)"
         }
 
-        val prompt = "Я отправляюсь в путешествие в $locationDescription. " +
-                "Расскажи, что интересного можно посмотреть в этом населённом пункте и его окрестностях, " +
-                "какие есть достопримечательности и куда стоит заехать. " +
-                "Пиши простым текстом без Markdown-символов (не используй ** и #)."
+        val prompt = "Я отправляюсь в путешествие в $destinationText. " +
+                "Расскажи, что интересного можно посмотреть в этом городе и его окрестностях, " +
+                "какие есть реальные достопримечательности и куда стоит заехать."
 
-        return aiResponseRepo.getResponse(prompt).map { aiModel ->
-            aiModel.message
-        }
+        return aiResponseRepo.getResponse(prompt).map { it.message }
     }
 }

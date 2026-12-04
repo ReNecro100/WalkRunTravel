@@ -7,21 +7,30 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.example.walkruntravelapp.BuildConfig
+import com.example.walkruntravelapp.domain.repository.YandexAuthBinder
 import com.example.walkruntravelapp.presentation.ui.screens.*
 import com.example.walkruntravelapp.presentation.ui.theme.WalkRunTravelAppTheme
 import com.example.walkruntravelapp.presentation.viewmodel.*
 import com.yandex.mapkit.MapKitFactory
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
+    @Inject
+    lateinit var yandexAuthBinder: YandexAuthBinder
     private val authViewModel: AuthViewModel by viewModels()
     private val forecastViewModel: ForecastViewModel by viewModels()
     private val mainViewModel: MainViewModel by viewModels()
@@ -40,9 +49,11 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+
         MapKitFactory.setApiKey(BuildConfig.MAPKIT_SDK_ANON_KEY)
         MapKitFactory.initialize(this)
         super.onCreate(savedInstanceState)
+        yandexAuthBinder.bindActivity(this)
 
         locationPermissionLauncher.launch(
             arrayOf(
@@ -54,62 +65,77 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             WalkRunTravelAppTheme {
-                var currentScreen by remember { mutableStateOf("auth") }
                 val authState by authViewModel.uiState.collectAsState()
+                var currentScreen by remember { mutableStateOf("auth") }
 
-                when (currentScreen) {
-                    "auth" -> AuthScreen(
-                        viewModel = authViewModel,
-                        onAuthSuccess = { currentScreen = "main" }
-                    )
+                LaunchedEffect(authState.isCheckingSession, authState.currentUser) {
+                    if (!authState.isCheckingSession) {
+                        currentScreen = if (authState.currentUser != null) "main" else "auth"
+                    }
+                }
 
-                    "main" -> MainScreen(
-                        viewModel = mainViewModel,
-                        onWeatherClick = { currentScreen = "forecast" },
-                        onProfileClick = { currentScreen = "profile" },
-                        onPlanClick = { currentScreen = "plan" },
-                        onDiscussRouteClick = { route ->
-                            chatViewModel.startRouteDiscussion(route)
-                            currentScreen = "chat"
-                        }
-                    )
+                if (authState.isCheckingSession) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                } else {
+                    when (currentScreen) {
+                        "auth" -> AuthScreen(
+                            viewModel = authViewModel,
+                            onAuthSuccess = { currentScreen = "main" }
+                        )
 
-                    "profile" -> ProfileScreen(
-                        viewModel = authViewModel,
-                        onWeatherClick = { currentScreen = "forecast" },
-                        onBackClick = { currentScreen = "main" },
-                        onRunningPlanClick = { currentScreen = "plan" },
-                        onBuildRouteClick = { currentScreen = "main" },
-                        onLogoutSuccess = { currentScreen = "auth" }
-                    )
+                        "main" -> MainScreen(
+                            viewModel = mainViewModel,
+                            onWeatherClick = { currentScreen = "forecast" },
+                            onProfileClick = { currentScreen = "profile" },
+                            onPlanClick = { currentScreen = "plan" },
+                            onDiscussRouteClick = { route ->
+                                chatViewModel.startRouteDiscussion(route)
+                                currentScreen = "chat"
+                            }
+                        )
 
-                    "forecast" -> ForecastScreen(
-                        viewModel = forecastViewModel,
-                        onBackClick = { currentScreen = "main" },
-                        onProfileClick = { currentScreen = "profile" },
-                        onBuildRouteClick = { currentScreen = "main" }
-                    )
+                        "profile" -> ProfileScreen(
+                            viewModel = authViewModel,
+                            onWeatherClick = { currentScreen = "forecast" },
+                            onBackClick = { currentScreen = "main" },
+                            onRunningPlanClick = { currentScreen = "plan" },
+                            onBuildRouteClick = { currentScreen = "main" },
+                            onLogoutSuccess = { currentScreen = "auth" }
+                        )
 
-                    "plan" -> PlanScreen(
-                        viewModel = planViewModel,
-                        currentUser = authState.currentUser,
-                        onWeatherClick = { currentScreen = "forecast" },
-                        onProfileClick = { currentScreen = "profile" },
-                        onBackClick = { currentScreen = "main" },
-                        onStartDayRoute = { distanceMeters ->
-                            mainViewModel.selectMovementType(2)
-                            mainViewModel.updateTargetDistance(distanceMeters)
-                            mainViewModel.generateRoute()
-                            currentScreen = "main"
-                        }
-                    )
+                        "forecast" -> ForecastScreen(
+                            viewModel = forecastViewModel,
+                            onBackClick = { currentScreen = "main" },
+                            onProfileClick = { currentScreen = "profile" },
+                            onBuildRouteClick = { currentScreen = "main" }
+                        )
 
-                    "chat" -> ChatScreen(
-                        viewModel = chatViewModel,
-                        onWeatherClick = { currentScreen = "forecast" },
-                        onProfileClick = { currentScreen = "profile" },
-                        onBackClick = { currentScreen = "main" }
-                    )
+                        "plan" -> PlanScreen(
+                            viewModel = planViewModel,
+                            currentUser = authState.currentUser,
+                            onWeatherClick = { currentScreen = "forecast" },
+                            onProfileClick = { currentScreen = "profile" },
+                            onBackClick = { currentScreen = "main" },
+                            onStartDayRoute = { distanceMeters ->
+                                mainViewModel.selectMovementType(2)
+                                mainViewModel.updateTargetDistance(distanceMeters)
+                                mainViewModel.generateRoute()
+                                currentScreen = "main"
+                            }
+                        )
+
+                        "chat" -> ChatScreen(
+                            viewModel = chatViewModel,
+                            onWeatherClick = { currentScreen = "forecast" },
+                            onProfileClick = { currentScreen = "profile" },
+                            onBackClick = { currentScreen = "main" }
+                        )
+                    }
                 }
             }
         }

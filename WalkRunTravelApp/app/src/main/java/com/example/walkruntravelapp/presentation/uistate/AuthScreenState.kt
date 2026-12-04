@@ -21,5 +21,6 @@ data class AuthScreenState(
     val walksCount: Int = 0,
     val runsCount: Int = 0,
     val travelsCount: Int = 0,
-    val notificationsEnabled: Boolean = true
+    val notificationsEnabled: Boolean = true,
+    val isCheckingSession: Boolean = false
 )

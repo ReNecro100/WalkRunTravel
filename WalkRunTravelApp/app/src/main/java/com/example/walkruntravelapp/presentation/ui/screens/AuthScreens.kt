@@ -112,7 +112,7 @@ private fun LoginPageContent(
         Spacer(modifier = Modifier.height(18.dp))
         // Заглушка под вход через Яндекс
         OutlinedButton(
-            onClick = { /* TODO: Яндекс OAuth */ },
+            onClick = { viewModel.logInWithYandex() },
             shape = CircleShape,
             border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.onSurface),
             contentPadding = PaddingValues(0.dp),
@@ -124,6 +124,7 @@ private fun LoginPageContent(
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
+
     }
 }
 

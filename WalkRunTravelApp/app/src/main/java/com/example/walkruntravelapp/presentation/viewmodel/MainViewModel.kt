@@ -6,6 +6,8 @@ import com.example.walkruntravelapp.domain.model.RoutePoint
 import com.example.walkruntravelapp.domain.repository.LocationTrackerRepo
 import com.example.walkruntravelapp.domain.repository.RouteRepo
 import com.example.walkruntravelapp.domain.usecase.CreateRoute
+import com.example.walkruntravelapp.domain.usecase.route.GetCurrentLocationUseCase
+import com.example.walkruntravelapp.domain.usecase.route.SaveRouteUseCase
 import com.example.walkruntravelapp.presentation.ui.state.MainScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,8 +20,8 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val createRoute: CreateRoute,
-    private val locationTrackerRepo: LocationTrackerRepo,
-    private val routeRepo: RouteRepo
+    private val getCurrentLocation: GetCurrentLocationUseCase,
+    private val saveRoute: SaveRouteUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MainScreenState())
@@ -27,7 +29,7 @@ class MainViewModel @Inject constructor(
 
     fun loadCurrentLocation() {
         viewModelScope.launch {
-            val location = locationTrackerRepo.getCurrentLocation()
+            val location = getCurrentLocation()
             _uiState.update { it.copy(currentLocation = location) }
         }
     }
@@ -119,7 +121,7 @@ class MainViewModel @Inject constructor(
     fun saveCurrentRoute() {
         val route = _uiState.value.currentRoute ?: return
         viewModelScope.launch {
-            runCatching { routeRepo.saveRoute(route) }
+            runCatching { saveRoute(route) }
         }
     }
 

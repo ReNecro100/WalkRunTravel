@@ -4,11 +4,13 @@ import com.example.walkruntravelapp.data.repoImpl.AIResponseRepoImpl
 import com.example.walkruntravelapp.data.repoImpl.ForecastRepoImpl
 import com.example.walkruntravelapp.data.repoImpl.RouteRepoImpl
 import com.example.walkruntravelapp.data.repoImpl.UserDataRepoImpl
+import com.example.walkruntravelapp.data.source.api.yandex.YandexAuthManager
 import com.example.walkruntravelapp.domain.repository.AIResponseRepo
 import com.example.walkruntravelapp.domain.repository.ForecastRepo
 import com.example.walkruntravelapp.domain.repository.LocationTrackerRepo
 import com.example.walkruntravelapp.domain.repository.RouteRepo
 import com.example.walkruntravelapp.domain.repository.UserDataRepo
+import com.example.walkruntravelapp.domain.repository.YandexAuthBinder
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -48,5 +50,9 @@ abstract class RepositoryModule {
     abstract fun bindUserDataRepository(
         impl: UserDataRepoImpl
     ): UserDataRepo
+
+    @Binds
+    @Singleton
+    abstract fun bindYandexAuthBinder(impl: YandexAuthManager): YandexAuthBinder
 
 }
