@@ -3,6 +3,8 @@ package com.example.walkruntravelapp.presentation.ui.screens
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -110,6 +112,37 @@ fun MainScreen(
     }
     val weakPlacemarkTapListener = remember(placemarkTapListener) {
         WeakReference<MapObjectTapListener>(placemarkTapListener)
+    }
+
+    var showLocationRationale by remember { mutableStateOf(false) }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val granted = permissions[android.Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                permissions[android.Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            showLocationRationale = false
+            viewModel.loadCurrentLocation()
+        } else {
+            showLocationRationale = true
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val hasFine = androidx.core.content.ContextCompat.checkSelfPermission(
+            context, android.Manifest.permission.ACCESS_FINE_LOCATION
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (hasFine) {
+            viewModel.loadCurrentLocation()
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    android.Manifest.permission.ACCESS_FINE_LOCATION,
+                    android.Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
     }
 
     LaunchedEffect(state.currentLocation) {
@@ -370,6 +403,34 @@ fun MainScreen(
                     }
                 }
             }
+            if (showLocationRationale) {
+                AlertDialog(
+                    onDismissRequest = { showLocationRationale = false },
+                    title = { Text("Нужен доступ к геолокации") },
+                    text = {
+                        Text("Геопозиция необходима для построения маршрутов прогулок, пробежек и поиска городов рядом с вами.")
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                val intent = android.content.Intent(
+                                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    android.net.Uri.fromParts("package", context.packageName, null)
+                                )
+                                context.startActivity(intent)
+                            }
+                        ) {
+                            Text("Открыть настройки")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showLocationRationale = false }) {
+                            Text("Позже")
+                        }
+                    }
+                )
+            }
+
         }
     }
 }

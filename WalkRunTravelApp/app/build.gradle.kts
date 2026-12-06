@@ -60,6 +60,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.yandex.authsdk)
     implementation(libs.androidx.room3.runtime)
     implementation(libs.play.services.location)
