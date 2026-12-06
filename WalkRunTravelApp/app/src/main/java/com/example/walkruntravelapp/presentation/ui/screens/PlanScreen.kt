@@ -14,9 +14,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.walkruntravelapp.R
 import com.example.walkruntravelapp.domain.model.UserDataModel
 import com.example.walkruntravelapp.presentation.ui.components.*
 import com.example.walkruntravelapp.presentation.ui.state.PlanDayItem
@@ -75,7 +77,7 @@ fun PlanScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Нынешний уровень",
+                            text = stringResource(R.string.plan_current_level),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -91,7 +93,6 @@ fun PlanScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // Список 7 дней уровня
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -107,17 +108,18 @@ fun PlanScreen(
                             }
                         }
 
-                        // Если пользователь ещё не подписан на план — показываем кнопку подписки
                         if (state.user?.doesRunningPlan == false) {
                             Spacer(modifier = Modifier.height(12.dp))
                             OutlinedButton(
                                 onClick = { viewModel.subscribeToPlan() },
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                                 shape = RoundedCornerShape(6.dp),
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 42.dp)
                             ) {
                                 Text(
-                                    text = "Подписаться на план пробежек",
+                                    text = stringResource(R.string.plan_subscribe),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -160,7 +162,7 @@ private fun PlanDayRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "День ${item.dayNumber}",
+                text = stringResource(R.string.plan_day_format, item.dayNumber),
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontWeight = if (isCurrentDay) FontWeight.Bold else FontWeight.Normal
                 ),
@@ -169,9 +171,9 @@ private fun PlanDayRow(
 
             Text(
                 text = if (item.distanceMeters >= 1000) {
-                    "${item.distanceMeters / 1000.0} км"
+                    stringResource(R.string.distance_km_format, item.distanceMeters / 1000.0)
                 } else {
-                    "${item.distanceMeters} м"
+                    stringResource(R.string.distance_m_format, item.distanceMeters)
                 },
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface
@@ -199,7 +201,7 @@ private fun PlanBottomBar(
         ) {
             BottomCircleButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                label = "Обратно",
+                label = stringResource(R.string.action_back),
                 onClick = onBackClick
             )
 
@@ -207,14 +209,14 @@ private fun PlanBottomBar(
                 onClick = onGoClick,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.secondary
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 shape = RoundedCornerShape(6.dp),
                 contentPadding = PaddingValues(horizontal = 32.dp, vertical = 8.dp),
-                modifier = Modifier.height(42.dp)
+                modifier = Modifier.defaultMinSize(minHeight = 42.dp)
             ) {
                 Text(
-                    text = "GO",
+                    text = stringResource(R.string.action_go),
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
@@ -222,7 +224,6 @@ private fun PlanBottomBar(
                 )
             }
 
-            // Пустой спейсер для симметрии центрирования кнопки GO
             Spacer(modifier = Modifier.width(44.dp))
         }
     }

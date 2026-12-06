@@ -18,19 +18,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.walkruntravelapp.presentation.ui.components.*
-import com.example.walkruntravelapp.presentation.ui.state.ChatUiMessage
-import com.example.walkruntravelapp.presentation.ui.theme.SurfaceVariantLight
-import com.example.walkruntravelapp.presentation.viewmodel.ChatViewModel
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.walkruntravelapp.R
+import com.example.walkruntravelapp.presentation.ui.components.*
+import com.example.walkruntravelapp.presentation.ui.state.ChatUiMessage
+import com.example.walkruntravelapp.presentation.viewmodel.ChatViewModel
 
 @Composable
 fun ChatScreen(
@@ -97,17 +97,17 @@ fun ChatScreen(
                             )
                         }
                     }
+
                     if (state.errorMessage != null) {
                         item {
                             Text(
-                                text = "Ошибка: ${state.errorMessage}",
+                                text = stringResource(R.string.chat_error_prefix, state.errorMessage!!),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.padding(vertical = 4.dp)
                             )
                         }
                     }
-
                 }
             }
         }
@@ -121,7 +121,6 @@ private fun ChatBubbleRow(message: ChatUiMessage) {
         horizontalArrangement = if (message.isUser) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
     ) {
-
         if (!message.isUser) {
             Surface(
                 shape = CircleShape,
@@ -147,13 +146,21 @@ private fun ChatBubbleRow(message: ChatUiMessage) {
                 bottomStart = if (message.isUser) 12.dp else 2.dp,
                 bottomEnd = if (message.isUser) 2.dp else 12.dp
             ),
-            color = if (message.isUser) MaterialTheme.colorScheme.primary else SurfaceVariantLight,
-            modifier = Modifier.widthIn(max = 260.dp)
+            color = if (message.isUser) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            },
+            modifier = Modifier.widthIn(max = 320.dp)
         ) {
             Text(
                 text = parseSimpleMarkdown(message.text),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = if (message.isUser) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
             )
         }
@@ -168,7 +175,7 @@ private fun ChatBubbleRow(message: ChatUiMessage) {
             ) {
                 Icon(
                     imageVector = Icons.Default.Person,
-                    contentDescription = "Пользователь",
+                    contentDescription = stringResource(R.string.action_user),
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(4.dp)
                 )
@@ -199,7 +206,7 @@ private fun ChatBottomBar(
         ) {
             BottomCircleButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                label = "Обратно",
+                label = stringResource(R.string.action_back),
                 onClick = onBackClick
             )
 
@@ -208,16 +215,16 @@ private fun ChatBottomBar(
                 onValueChange = onInputChange,
                 placeholder = {
                     Text(
-                        text = "Сообщение...",
+                        text = stringResource(R.string.chat_input_placeholder),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
                 },
-                singleLine = true,
+                maxLines = 4,
                 shape = RoundedCornerShape(18.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .height(48.dp)
+                    .defaultMinSize(minHeight = 48.dp)
             )
 
             Surface(
@@ -228,8 +235,8 @@ private fun ChatBottomBar(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Send,
-                    contentDescription = "Отправить",
-                    tint = MaterialTheme.colorScheme.secondary,
+                    contentDescription = stringResource(R.string.action_send),
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.padding(8.dp)
                 )
             }
@@ -238,7 +245,6 @@ private fun ChatBottomBar(
 }
 
 private fun parseSimpleMarkdown(text: String): AnnotatedString {
-    // Убираем решётки заголовков (### Заголовок -> **Заголовок**) и чистим маркеры списков
     val cleanedLines = text.lines().joinToString("\n") { line ->
         val trimmed = line.trimStart()
         when {
@@ -252,16 +258,13 @@ private fun parseSimpleMarkdown(text: String): AnnotatedString {
     }
 
     return buildAnnotatedString {
-        // Ищем **жирный** и *курсив*
         val regex = Regex("""\*\*(.+?)\*\*|\*(.+?)\*""")
         var lastIndex = 0
 
         for (match in regex.findAll(cleanedLines)) {
             append(cleanedLines.substring(lastIndex, match.range.first))
-
             val boldText = match.groups[1]?.value
             val italicText = match.groups[2]?.value
-
             when {
                 boldText != null -> {
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
@@ -276,7 +279,6 @@ private fun parseSimpleMarkdown(text: String): AnnotatedString {
             }
             lastIndex = match.range.last + 1
         }
-
         if (lastIndex < cleanedLines.length) {
             append(cleanedLines.substring(lastIndex))
         }

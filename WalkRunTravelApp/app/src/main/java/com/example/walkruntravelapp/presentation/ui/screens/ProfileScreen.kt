@@ -3,8 +3,10 @@ package com.example.walkruntravelapp.presentation.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
@@ -15,13 +17,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.walkruntravelapp.presentation.ui.components.*
-import com.example.walkruntravelapp.presentation.ui.theme.SurfaceVariantLight
-import com.example.walkruntravelapp.presentation.viewmodel.AuthViewModel
 import com.example.walkruntravelapp.R
+import com.example.walkruntravelapp.presentation.ui.components.*
+import com.example.walkruntravelapp.presentation.viewmodel.AuthViewModel
 
 @Composable
 fun ProfileScreen(
@@ -49,18 +51,20 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (state.isLoading) {
                 Box(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 240.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     LoadingContent()
                 }
             } else {
-                // Аватар пользователя
                 Surface(
                     shape = CircleShape,
                     border = BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface),
@@ -69,7 +73,7 @@ fun ProfileScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Person,
-                        contentDescription = "Аватар",
+                        contentDescription = stringResource(R.string.profile_avatar_cd),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(12.dp)
                     )
@@ -78,38 +82,42 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = if (user != null) "${user.name} ${user.surname}".trim() else "Иван Иванов",
+                    text = if (user != null) {
+                        "${user.name} ${user.surname}".trim()
+                    } else {
+                        stringResource(R.string.profile_default_name)
+                    },
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = user?.email?.ifBlank { "ivan@yandex.ru" } ?: "ivan@yandex.ru",
+                    text = user?.email?.ifBlank { stringResource(R.string.profile_default_email) }
+                        ?: stringResource(R.string.profile_default_email),
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // 3 карточки статистики (Прогулки, Пробежки, Поездки)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatCard(
                         icon = painterResource(R.drawable.ic_walk),
-                        label = "Прогулки",
+                        label = stringResource(R.string.profile_walks),
                         count = state.walksCount,
                         modifier = Modifier.weight(1f)
                     )
                     StatCard(
                         icon = painterResource(R.drawable.ic_run),
-                        label = "Пробежки",
+                        label = stringResource(R.string.profile_runs),
                         count = state.runsCount,
                         modifier = Modifier.weight(1f)
                     )
                     StatCard(
                         icon = painterResource(R.drawable.ic_travel),
-                        label = "Поездки",
+                        label = stringResource(R.string.profile_travels),
                         count = state.travelsCount,
                         modifier = Modifier.weight(1f)
                     )
@@ -117,13 +125,12 @@ fun ProfileScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Переключатель Уведомления
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Уведомления",
+                        text = stringResource(R.string.profile_notifications),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -131,9 +138,9 @@ fun ProfileScreen(
                         checked = state.notificationsEnabled,
                         onCheckedChange = viewModel::toggleNotifications,
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.onSurface,
-                            checkedTrackColor = MaterialTheme.colorScheme.surface,
-                            checkedBorderColor = MaterialTheme.colorScheme.onSurface,
+                            checkedThumbColor = MaterialTheme.colorScheme.primary,
+                            checkedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
                             uncheckedThumbColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                             uncheckedTrackColor = MaterialTheme.colorScheme.surface
                         )
@@ -142,45 +149,42 @@ fun ProfileScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Кнопка с жёлтой рамкой "План пробежек"
                 OutlinedButton(
                     onClick = onRunningPlanClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(38.dp),
+                        .defaultMinSize(minHeight = 42.dp),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
-                        text = "План пробежек",
+                        text = stringResource(R.string.profile_running_plan),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
 
-                // Если есть ошибка (как на Error Profile page) — отображаем её перед кнопкой маршрута
                 if (state.errorMessage != null) {
                     Spacer(modifier = Modifier.height(16.dp))
                     ErrorContent(message = state.errorMessage!!)
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.height(24.dp))
             }
 
-            // Жёлтая кнопка "Построить маршрут" (присутствует во всех 3 состояниях профиля)
             Button(
                 onClick = onBuildRouteClick,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(42.dp),
+                    .defaultMinSize(minHeight = 42.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.secondary
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 shape = RoundedCornerShape(6.dp)
             ) {
                 Text(
-                    text = "Построить маршрут",
+                    text = stringResource(R.string.action_build_route),
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -188,7 +192,7 @@ fun ProfileScreen(
             if (!state.isLoading) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Выйти из аккаунта",
+                    text = stringResource(R.string.profile_logout),
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.clickable {
@@ -203,7 +207,7 @@ fun ProfileScreen(
 
 @Composable
 private fun StatCard(
-    icon: Painter, // Было ImageVector
+    icon: Painter,
     label: String,
     count: Int,
     modifier: Modifier = Modifier
@@ -211,7 +215,7 @@ private fun StatCard(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
-        color = SurfaceVariantLight
+        color = MaterialTheme.colorScheme.surfaceVariant
     ) {
         Column(
             modifier = Modifier.padding(vertical = 12.dp, horizontal = 6.dp),
@@ -224,7 +228,7 @@ private fun StatCard(
                 modifier = Modifier.size(34.dp)
             ) {
                 Icon(
-                    painter = icon, // Было imageVector = icon
+                    painter = icon,
                     contentDescription = label,
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(6.dp)

@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -258,9 +259,9 @@ fun MainScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
+            .padding(padding)
         ) {
-            // 1. Карта Yandex MapKit
+// 1. Карта Yandex MapKit
             AndroidView(
                 factory = {
                     mapView.apply {
@@ -273,8 +274,7 @@ fun MainScreen(
                 },
                 modifier = Modifier.fillMaxSize()
             )
-
-            // 2. Кнопки сверху ("Сбросить" и "Обсудить"), когда маршрут построен
+// 2. Кнопки сверху ("Сбросить" и "Обсудить"), когда маршрут построен
             if (state.currentRoute != null) {
                 Row(
                     modifier = Modifier
@@ -290,22 +290,29 @@ fun MainScreen(
                             contentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         shape = RoundedCornerShape(6.dp),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
+                        modifier = Modifier.defaultMinSize(minHeight = 42.dp)
                     ) {
-                        Text(text = "Сбросить", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = stringResource(R.string.action_reset),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
-
                     if (state.selectedMovementType == 3) {
                         Button(
                             onClick = { state.currentRoute?.let(onDiscussRouteClick) },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.secondary
+                                contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             shape = RoundedCornerShape(6.dp),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
+                            modifier = Modifier.defaultMinSize(minHeight = 42.dp)
                         ) {
-                            Text(text = "Обсудить", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                text = stringResource(R.string.action_discuss),
+                                style = MaterialTheme.typography.labelLarge
+                            )
                         }
                     }
                 }
@@ -321,7 +328,7 @@ fun MainScreen(
                     shadowElevation = 4.dp
                 ) {
                     Text(
-                        text = "Тапните чтобы разместить метку",
+                        text = stringResource(R.string.map_tap_to_place_pin),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -393,7 +400,7 @@ fun MainScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         if (state.isLoading) {
-                            LoadingContent(text = "Строим маршрут...")
+                            LoadingContent(text = stringResource(R.string.map_building_route))
                         } else if (state.errorMessage != null) {
                             ErrorContent(
                                 message = state.errorMessage!!,
@@ -406,10 +413,8 @@ fun MainScreen(
             if (showLocationRationale) {
                 AlertDialog(
                     onDismissRequest = { showLocationRationale = false },
-                    title = { Text("Нужен доступ к геолокации") },
-                    text = {
-                        Text("Геопозиция необходима для построения маршрутов прогулок, пробежек и поиска городов рядом с вами.")
-                    },
+                    title = { Text(stringResource(R.string.location_rationale_title)) },
+                    text = { Text(stringResource(R.string.location_rationale_text)) },
                     confirmButton = {
                         TextButton(
                             onClick = {
@@ -420,17 +425,16 @@ fun MainScreen(
                                 context.startActivity(intent)
                             }
                         ) {
-                            Text("Открыть настройки")
+                            Text(stringResource(R.string.action_open_settings))
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { showLocationRationale = false }) {
-                            Text("Позже")
+                            Text(stringResource(R.string.action_later))
                         }
                     }
                 )
             }
-
         }
     }
 }
@@ -462,21 +466,37 @@ private fun MainBottomBar(
         ) {
             BottomCircleButton(
                 icon = if (isBackActionLeft) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
-                label = if (isBackActionLeft) "Обратно" else "Меню",
+                label = if (isBackActionLeft) {
+                    stringResource(R.string.action_back)
+                } else {
+                    stringResource(R.string.action_menu)
+                },
                 onClick = onLeftClick
             )
             Button(
                 onClick = onGoClick,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isTracking) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.secondary
+                    containerColor = if (isTracking) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                    contentColor = if (isTracking) {
+                        MaterialTheme.colorScheme.onError
+                    } else {
+                        MaterialTheme.colorScheme.onPrimary
+                    }
                 ),
                 shape = RoundedCornerShape(6.dp),
                 contentPadding = PaddingValues(horizontal = 28.dp, vertical = 8.dp),
-                modifier = Modifier.height(42.dp)
+                modifier = Modifier.defaultMinSize(minHeight = 42.dp)
             ) {
                 Text(
-                    text = if (isTracking) "СТОП" else "GO",
+                    text = if (isTracking) {
+                        stringResource(R.string.action_stop)
+                    } else {
+                        stringResource(R.string.action_go)
+                    },
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
@@ -485,7 +505,7 @@ private fun MainBottomBar(
             }
             BottomCircleButton(
                 icon = painterResource(modeIconRes),
-                label = "Режим",
+                label = stringResource(R.string.action_mode),
                 onClick = onModeClick
             )
         }

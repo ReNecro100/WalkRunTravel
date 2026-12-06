@@ -3,7 +3,9 @@ package com.example.walkruntravelapp.presentation.ui.screens
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,8 +14,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -22,10 +26,7 @@ import com.example.walkruntravelapp.R
 import com.example.walkruntravelapp.domain.model.ForecastModel
 import com.example.walkruntravelapp.domain.model.HourlyForecast
 import com.example.walkruntravelapp.presentation.ui.components.*
-import com.example.walkruntravelapp.presentation.ui.theme.ErrorLight
-import com.example.walkruntravelapp.presentation.ui.theme.PrimaryLight
-import com.example.walkruntravelapp.presentation.ui.theme.SuccessLight
-import com.example.walkruntravelapp.presentation.ui.theme.SurfaceVariantLight
+import com.example.walkruntravelapp.presentation.ui.theme.LocalExtendedColors
 import com.example.walkruntravelapp.presentation.viewmodel.ForecastViewModel
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
@@ -33,9 +34,11 @@ import kotlin.math.roundToInt
 private data class WeatherVisualStyle(
     @DrawableRes val iconRes: Int,
     val message: String,
-    val bannerColor: Color
+    val bannerColor: Color,
+    val bannerTextColor: Color
 )
 
+@Composable
 private fun mapConditionToStyle(
     condition: String,
     temp: Double = 15.0,
@@ -45,36 +48,41 @@ private fun mapConditionToStyle(
     return when {
         "гроз" in text -> WeatherVisualStyle(
             iconRes = R.drawable.ic_storm,
-            message = "Ожидается гроза — лучше воздержаться от пробежки",
-            bannerColor = ErrorLight
+            message = stringResource(R.string.weather_rec_storm),
+            bannerColor = MaterialTheme.colorScheme.error,
+            bannerTextColor = MaterialTheme.colorScheme.onError
         )
         "дожд" in text || "морос" in text || "ливен" in text -> WeatherVisualStyle(
             iconRes = R.drawable.ic_rainy,
-            message = "На улице дождь — лучше взять зонт или отложить пробежку",
-            bannerColor = ErrorLight
+            message = stringResource(R.string.weather_rec_rain),
+            bannerColor = MaterialTheme.colorScheme.error,
+            bannerTextColor = MaterialTheme.colorScheme.onError
         )
         "снег" in text || "метел" in text || "крупа" in text || "поземок" in text -> WeatherVisualStyle(
             iconRes = R.drawable.ic_snowy,
-            message = "Ожидается снег — одевайтесь теплее и будьте осторожны",
-            bannerColor = PrimaryLight
+            message = stringResource(R.string.weather_rec_snow),
+            bannerColor = MaterialTheme.colorScheme.primary,
+            bannerTextColor = MaterialTheme.colorScheme.onPrimary
         )
         "облач" in text || "пасмурн" in text || "туман" in text || "дымк" in text -> WeatherVisualStyle(
             iconRes = R.drawable.ic_cloudy,
             message = if (windSpeed > 8.0) {
-                "Пасмурно и ветрено — наденьте ветровку"
+                stringResource(R.string.weather_rec_cloudy_windy)
             } else {
-                "Хорошая погода для прогулки и лёгкой пробежки"
+                stringResource(R.string.weather_rec_cloudy)
             },
-            bannerColor = SuccessLight
+            bannerColor = LocalExtendedColors.current.success,
+            bannerTextColor = LocalExtendedColors.current.onSuccess
         )
         else -> WeatherVisualStyle(
             iconRes = R.drawable.ic_sunny,
             message = when {
-                temp > 28.0 -> "Жарко — не забудьте взять с собой воду"
-                temp < 0.0 -> "Ясно, но морозно — одевайтесь многослойно"
-                else -> "Отличная погода для пробежки!"
+                temp > 28.0 -> stringResource(R.string.weather_rec_hot)
+                temp < 0.0 -> stringResource(R.string.weather_rec_frost)
+                else -> stringResource(R.string.weather_rec_good)
             },
-            bannerColor = SuccessLight
+            bannerColor = LocalExtendedColors.current.success,
+            bannerTextColor = LocalExtendedColors.current.onSuccess
         )
     }
 }
@@ -116,6 +124,7 @@ fun ForecastScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -135,11 +144,7 @@ fun ForecastScreen(
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium
                             ),
-                            color = if (currentStyle.bannerColor == PrimaryLight) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                Color.White
-                            },
+                            color = currentStyle.bannerTextColor,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                         )
                     }
@@ -154,13 +159,13 @@ fun ForecastScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .defaultMinSize(minHeight = 320.dp),
                 shape = RoundedCornerShape(10.dp),
-                color = SurfaceVariantLight
+                color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 16.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -186,7 +191,7 @@ fun ForecastScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(175.dp),
+                    .defaultMinSize(minHeight = 165.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 val hourlyItems = currentForecast?.hourlyForecast?.take(3).orEmpty()
@@ -195,13 +200,13 @@ fun ForecastScreen(
                     Surface(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight(),
+                            .defaultMinSize(minHeight = 165.dp),
                         shape = RoundedCornerShape(10.dp),
-                        color = SurfaceVariantLight
+                        color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxSize()
+                                .fillMaxWidth()
                                 .padding(vertical = 10.dp, horizontal = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
@@ -230,35 +235,32 @@ fun ForecastScreen(
                 onClick = onBuildRouteClick,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(44.dp),
+                    .defaultMinSize(minHeight = 44.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.secondary
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
-                shape = RoundedCornerShape(6.dp)
+                        shape = RoundedCornerShape(6.dp)
             ) {
                 Text(
-                    text = "Построить маршрут",
+                    text = stringResource(R.string.action_build_route),
                     style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp)
                 )
             }
         }
     }
 }
-
 @Composable
 private fun MainForecastCardContent(
     forecast: ForecastModel,
     @DrawableRes iconRes: Int
 ) {
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-// Верхняя строка: Ветер, Время, Влажность
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -267,13 +269,14 @@ private fun MainForecastCardContent(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(
                     painter = painterResource(R.drawable.ic_wind),
-                    contentDescription = "Ветер",
+                    contentDescription = stringResource(R.string.weather_wind_cd),
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(36.dp),
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "${forecast.windSpeed.roundToInt()} м/с",
+                    text = stringResource(R.string.weather_wind_speed_format, forecast.windSpeed.roundToInt()),
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -289,26 +292,26 @@ private fun MainForecastCardContent(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(
                     painter = painterResource(R.drawable.ic_humidity),
-                    contentDescription = "Влажность",
+                    contentDescription = stringResource(R.string.weather_humidity_cd),
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(36.dp),
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "${forecast.humidity.roundToInt()} %",
+                    text = stringResource(R.string.weather_humidity_format, forecast.humidity.roundToInt()),
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
-// Большая иконка погоды
         Image(
             painter = painterResource(iconRes),
             contentDescription = forecast.condition,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.size(165.dp)
+            modifier = Modifier.size(165.dp),
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
         )
-// Температура и город
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = formatTemp(forecast.temperature),
@@ -337,9 +340,9 @@ private fun HourlyForecastItemContent(item: HourlyForecast) {
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     val style = mapConditionToStyle(item.condition)
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = item.time.format(timeFormatter),
@@ -350,7 +353,8 @@ private fun HourlyForecastItemContent(item: HourlyForecast) {
             painter = painterResource(style.iconRes),
             contentDescription = item.condition,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.size(70.dp)
+            modifier = Modifier.size(70.dp),
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
         )
         Text(
             text = formatTemp(item.temperature),
