@@ -27,6 +27,17 @@ data class ChatEntity(
     @ColumnInfo(name = "sent_at") val sentAt: Instant
 )
 
+@Entity(tableName = "forecast_cache")
+data class ForecastEntity(
+    @PrimaryKey val id: Int = 1, // храним последний актуальный прогноз
+    val city: String,
+    val temperature: Double,
+    val condition: String,
+    @ColumnInfo(name = "wind_speed") val windSpeed: Double,
+    val humidity: Double,
+    @ColumnInfo(name = "cached_at_epoch") val cachedAtEpoch: Long
+)
+
 @Entity(tableName = "plan")
 data class PlanEntity(
     @PrimaryKey @ColumnInfo(name = "id") val id: Long,

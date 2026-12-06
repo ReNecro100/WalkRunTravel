@@ -1,4 +1,5 @@
 package com.example.walkruntravelapp.data.source.api.forecast.entities
+import com.example.walkruntravelapp.data.source.database.local.entities.ForecastEntity
 import com.example.walkruntravelapp.domain.model.ForecastModel
 import com.example.walkruntravelapp.domain.model.HourlyForecast
 import kotlinx.serialization.SerialName
@@ -74,3 +75,5 @@ fun HourlyForecastRemote.toDomain() = HourlyForecast(
     temperature = temperature,
     condition = condition
 )
+
+fun ForecastEntity.toDomain(time: LocalDateTime) = ForecastModel(time = time, temperature = temperature, condition = "${condition} (офлайн-кэш)", windSpeed = windSpeed, humidity = humidity, city = city, hourlyForecast = emptyList())

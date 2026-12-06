@@ -9,6 +9,8 @@ import androidx.core.os.CancellationSignal
 import com.example.walkruntravelapp.data.di.safeApiCall
 import com.example.walkruntravelapp.data.source.api.forecast.ForecastAPI
 import com.example.walkruntravelapp.data.source.api.forecast.entities.toDomain
+import com.example.walkruntravelapp.data.source.database.local.LocalDao
+import com.example.walkruntravelapp.data.source.database.local.entities.ForecastEntity
 import com.example.walkruntravelapp.domain.model.ForecastModel
 import com.example.walkruntravelapp.domain.model.TheLocationModel
 import com.example.walkruntravelapp.domain.repository.ForecastRepo
@@ -26,41 +28,54 @@ class ForecastRepoImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val api: ForecastAPI,
     private val userDataRepo: UserDataRepo, // Чтобы узнать город пользователя
-    // private val localDao: LocalDao // <-- Раскомментируй для Практики 16 (Room)
+    private val localDao: LocalDao // <-- Раскомментируй для Практики 16 (Room)
 ) : ForecastRepo, LocationTrackerRepo {
 
     override suspend fun getGeneralForecast(time: LocalDateTime): Result<ForecastModel> {
         val currentLocation = withTimeoutOrNull(7000L.milliseconds) {
             getCurrentLocation()
-        } ?: return Result.failure(Exception("Не удалось получить геолокацию. Проверьте GPS и разрешения."))
+        }
+
+        if (currentLocation == null) {
+            val cached = localDao.getCachedForecast()
+            if (cached != null) {
+                return Result.success(cached.toDomain(time))
+            }
+            return Result.failure(
+                IllegalStateException("Не удалось определить геопозицию. Включите GPS и повторите попытку.")
+            )
+        }
 
         val networkResult = safeApiCall {
-            api.getForecast(currentLocation?.latitude, currentLocation?.longitude)
+            api.getForecast(currentLocation.latitude, currentLocation.longitude)
         }
+
         return if (networkResult.isSuccess) {
-            // Успех: мапим Remote -> Domain
-            val remoteModel = networkResult.getOrNull()!!
-            val domainModel = remoteModel.toDomain(time)
-
-            // TODO Практика 16: Сохраняем в Room для офлайн-режима
-            // localDao.upsertForecast(domainModel.toEntity(city))
-
+            val domainModel = networkResult.getOrThrow().toDomain(time)
+            runCatching {
+                localDao.upsertForecast(
+                    ForecastEntity(
+                        id = 1,
+                        city = domainModel.city,
+                        temperature = domainModel.temperature,
+                        condition = domainModel.condition,
+                        windSpeed = domainModel.windSpeed,
+                        humidity = domainModel.humidity,
+                        cachedAtEpoch = System.currentTimeMillis()
+                    )
+                )
+            }
             Result.success(domainModel)
-
         } else {
-            // Ошибка сети: пробуем достать из локального кэша (Offline-first)
-            // val cachedForecast = localDao.getForecast(city)
-            // if (cachedForecast != null) {
-            //     return Result.success(cachedForecast.toDomain(time))
-            // }
-
-            // Если и в кэше пусто, просто пробрасываем ошибку сети наверх (в UseCase -> ViewModel)
-            networkResult.map { remote ->
-                // Этот блок выполнится только при Success, при Failure ошибка пробросится автоматически
-                remote.toDomain(time)
+            val cached = localDao.getCachedForecast()
+            if (cached != null) {
+                Result.success(cached.toDomain(time))
+            } else {
+                networkResult.map { it.toDomain(time) }
             }
         }
     }
+
     private val locationManager =
         context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
 

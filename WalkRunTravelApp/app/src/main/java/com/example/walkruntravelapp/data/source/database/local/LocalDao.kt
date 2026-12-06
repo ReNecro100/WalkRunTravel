@@ -83,4 +83,13 @@ interface LocalDao {
     @Query("DELETE FROM chats WHERE user_id = :userId")
     suspend fun clearChatsByUser(userId: String)
 
+    // ═══════════════════════════════════════════════════════════
+    // FORECAST CACHE (Offline-first)
+    // ═══════════════════════════════════════════════════════════
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertForecast(forecast: ForecastEntity)
+
+    @Query("SELECT * FROM forecast_cache WHERE id = 1 LIMIT 1")
+    suspend fun getCachedForecast(): ForecastEntity?
 }

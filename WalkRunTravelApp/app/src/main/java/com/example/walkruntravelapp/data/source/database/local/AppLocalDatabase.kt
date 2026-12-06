@@ -5,6 +5,7 @@ import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import com.example.walkruntravelapp.data.source.database.local.entities.ChatEntity
 import com.example.walkruntravelapp.data.source.database.local.entities.DonePlanEntity
+import com.example.walkruntravelapp.data.source.database.local.entities.ForecastEntity
 import com.example.walkruntravelapp.data.source.database.local.entities.MovementTypeEntity
 import com.example.walkruntravelapp.data.source.database.local.entities.PlanEntity
 import com.example.walkruntravelapp.data.source.database.local.entities.ProfileEntity
@@ -20,9 +21,11 @@ import com.example.walkruntravelapp.data.source.database.local.entities.TypeConv
         DonePlanEntity::class,
         MovementTypeEntity::class,
         RouteTypeEntity::class,
-        RouteEntity::class
+        RouteEntity::class,
+
+        ForecastEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @ColumnTypeConverters(AppTypeConverters::class)
