@@ -9,6 +9,8 @@ import com.example.walkruntravelapp.domain.usecase.auth.LogInWithYandexUseCase
 import com.example.walkruntravelapp.domain.usecase.auth.LogOutUseCase
 import com.example.walkruntravelapp.domain.usecase.auth.RestoreSessionUseCase
 import com.example.walkruntravelapp.domain.usecase.auth.SignInUseCase
+import com.example.walkruntravelapp.domain.usecase.settings.ObserveNotificationsUseCase
+import com.example.walkruntravelapp.domain.usecase.settings.SetNotificationsUseCase
 import com.example.walkruntravelapp.presentation.ui.state.AuthScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +28,9 @@ class AuthViewModel @Inject constructor(
     private val signInUseCase: SignInUseCase,
     private val logInWithYandexUseCase: LogInWithYandexUseCase,
     private val restoreSessionUseCase: RestoreSessionUseCase,
-    private val logOutUseCase: LogOutUseCase
+    private val logOutUseCase: LogOutUseCase,
+    private val observeNotifications: ObserveNotificationsUseCase,
+    private val setNotifications: SetNotificationsUseCase
 ) : ViewModel()
  {
     private fun checkExistingSession() {
@@ -55,6 +59,12 @@ class AuthViewModel @Inject constructor(
     val uiState: StateFlow<AuthScreenState> = _uiState.asStateFlow()
     init {
         checkExistingSession()
+        viewModelScope.launch {
+            observeNotifications().collect { enabled ->
+                _uiState.update { it.copy(notificationsEnabled = enabled) }
+            }
+        }
+
     }
 
     // Обновление полей ввода
@@ -182,7 +192,12 @@ class AuthViewModel @Inject constructor(
     }
 
     fun toggleNotifications(enabled: Boolean) {
-        _uiState.update { it.copy(notificationsEnabled = enabled) }
+        fun toggleNotifications(enabled: Boolean) {
+            _uiState.update { it.copy(notificationsEnabled = enabled) }
+            viewModelScope.launch {
+                setNotifications(enabled)
+            }
+        }
     }
 
     fun updateActivityStats(walks: Int, runs: Int, travels: Int) {
