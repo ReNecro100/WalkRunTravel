@@ -1,3 +1,74 @@
 <resources>
-    <string name="app_name">WalkRunTravelApp</string>
+    <string name="app_name">WalkRunTravel</string>
+
+    <!-- Навигация и общие кнопки -->
+    <string name="action_back">Обратно</string>
+    <string name="action_menu">Меню</string>
+    <string name="action_mode">Режим</string>
+    <string name="action_go">GO</string>
+    <string name="action_stop">СТОП</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_build_route">Построить маршрут</string>
+    <string name="action_reset">Сбросить</string>
+    <string name="action_discuss">Обсудить</string>
+    <string name="action_send">Отправить</string>
+    <string name="action_user">Пользователь</string>
+    <string name="action_later">Позже</string>
+    <string name="action_open_settings">Открыть настройки</string>
+
+    <!-- Авторизация -->
+    <string name="auth_login_title">Войти в аккаунт</string>
+    <string name="auth_register_title">Создать аккаунт</string>
+    <string name="auth_login_button">Войти</string>
+    <string name="auth_register_button">Зарегистрироваться</string>
+    <string name="auth_no_account">Нет аккаунта</string>
+    <string name="auth_has_account">Есть аккаунт</string>
+    <string name="auth_login">Логин</string>
+    <string name="auth_name">Имя</string>
+    <string name="auth_surname">Фамилия</string>
+    <string name="auth_email">Почта</string>
+    <string name="auth_password">Пароль</string>
+    <string name="auth_yandex_cd">Войти через Яндекс</string>
+
+    <!-- Профиль -->
+    <string name="profile_avatar_cd">Аватар</string>
+    <string name="profile_default_name">Иван Иванов</string>
+    <string name="profile_default_email">ivan@yandex.ru</string>
+    <string name="profile_walks">Прогулки</string>
+    <string name="profile_runs">Пробежки</string>
+    <string name="profile_travels">Поездки</string>
+    <string name="profile_notifications">Уведомления</string>
+    <string name="profile_running_plan">План пробежек</string>
+    <string name="profile_logout">Выйти из аккаунта</string>
+
+    <!-- План пробежек -->
+    <string name="plan_current_level">Нынешний уровень</string>
+    <string name="plan_subscribe">Подписаться на план пробежек</string>
+    <string name="plan_day_format">День %1$d</string>
+    <string name="distance_km_format">%1$.1f км</string>
+    <string name="distance_m_format">%1$d м</string>
+
+    <!-- Чат -->
+    <string name="chat_input_placeholder">Сообщение...</string>
+    <string name="chat_error_prefix">Ошибка: %1$s</string>
+
+    <!-- Карта и геолокация -->
+    <string name="map_tap_to_place_pin">Тапните чтобы разместить метку</string>
+    <string name="map_building_route">Строим маршрут...</string>
+    <string name="location_rationale_title">Нужен доступ к геолокации</string>
+    <string name="location_rationale_text">Геопозиция необходима для построения маршрутов прогулок, пробежек и поиска городов рядом с вами.</string>
+
+    <!-- Погода -->
+    <string name="weather_wind_cd">Ветер</string>
+    <string name="weather_humidity_cd">Влажность</string>
+    <string name="weather_wind_speed_format">%1$d м/с</string>
+    <string name="weather_humidity_format">%1$d %%</string>
+    <string name="weather_rec_storm">Ожидается гроза — лучше воздержаться от пробежки</string>
+    <string name="weather_rec_rain">На улице дождь — лучше взять зонт или отложить пробежку</string>
+    <string name="weather_rec_snow">Ожидается снег — одевайтесь теплее и будьте осторожны</string>
+    <string name="weather_rec_cloudy_windy">Пасмурно и ветрено — наденьте ветровку</string>
+    <string name="weather_rec_cloudy">Хорошая погода для прогулки и лёгкой пробежки</string>
+    <string name="weather_rec_hot">Жарко — не забудьте взять с собой воду</string>
+    <string name="weather_rec_frost">Ясно, но морозно — одевайтесь многослойно</string>
+    <string name="weather_rec_good">Отличная погода для пробежки!</string>
 </resources>
