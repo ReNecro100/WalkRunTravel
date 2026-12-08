@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -306,7 +307,7 @@ fun SetupPinOverlay(
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = "Сохранить метку",
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.padding(6.dp)
             )
         }
@@ -365,17 +366,23 @@ private fun OptionPillItem(
     iconVector: ImageVector? = null,
     iconOnLeft: Boolean = true
 ) {
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
         shadowElevation = 4.dp,
-        modifier = modifier.height(38.dp)
+        modifier = modifier.defaultMinSize(minHeight = 38.dp)
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 6.dp),
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = if (iconOnLeft) Arrangement.Start else Arrangement.End
         ) {
@@ -385,14 +392,14 @@ private fun OptionPillItem(
                 Text(
                     text = text,
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = contentColor,
                     maxLines = 1
                 )
             } else {
                 Text(
                     text = text,
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = contentColor,
                     maxLines = 1
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -401,6 +408,7 @@ private fun OptionPillItem(
         }
     }
 }
+
 @Composable
 private fun PillCircleIcon(
     iconPainter: Painter?,
@@ -417,6 +425,7 @@ private fun PillCircleIcon(
                 painter = iconPainter,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
                 modifier = Modifier.padding(4.dp)
             )
         } else if (iconVector != null) {
@@ -429,6 +438,7 @@ private fun PillCircleIcon(
         }
     }
 }
+
 @Composable
 private fun CompactPinInput(
     value: String,

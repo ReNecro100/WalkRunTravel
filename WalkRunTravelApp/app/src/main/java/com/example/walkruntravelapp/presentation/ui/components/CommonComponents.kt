@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -160,12 +161,15 @@ fun ErrorContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        // В ErrorContent:
         Image(
             painter = painterResource(R.drawable.ic_nointernet),
             contentDescription = "Ошибка сети",
             contentScale = ContentScale.Fit,
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
             modifier = Modifier.size(32.dp)
         )
+
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = message,
@@ -279,6 +283,10 @@ fun BottomCircleButton(
                 painter = icon,
                 contentDescription = label,
                 contentScale = ContentScale.Fit,
+                colorFilter = ColorFilter.tint(
+                    if (isHighlighted) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurface
+                ),
                 modifier = Modifier.padding(6.dp)
             )
         }
