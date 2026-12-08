@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,6 +37,10 @@ fun ProfileScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val user = state.currentUser
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshUserStats()
+    }
 
     Scaffold(
         topBar = {

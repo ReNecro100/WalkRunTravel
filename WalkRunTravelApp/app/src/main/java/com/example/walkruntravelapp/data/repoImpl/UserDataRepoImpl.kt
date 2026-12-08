@@ -183,4 +183,36 @@ class UserDataRepoImpl @Inject constructor(
             )
         }
     }
+
+    override suspend fun updateRunningPlanSubscription(
+        userId: String,
+        subscribed: Boolean
+    ): Result<Unit> {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun setRunningPlanSubscribed(userId: String, subscribed: Boolean): Result<Unit> {
+        return runCatching {
+            // Пробуем обновить в Supabase (если в таблице profiles есть колонка does_running_plan / is_subscribed)
+            runCatching {
+                remoteDao.profilesTable().update(
+                    { set("does_running_plan", subscribed) }
+                ) {
+                    filter { eq("id", userId) }
+                }
+            }
+        }
+    }
+
+    override suspend fun markPlanDayCompleted(userId: String, planId: Long): Result<Unit> {
+        return runCatching {
+            remoteDao.donePlanTable().insert(
+                DonePlanDto(
+                    userId = userId,
+                    planId = planId
+                )
+            )
+        }
+    }
+
 }

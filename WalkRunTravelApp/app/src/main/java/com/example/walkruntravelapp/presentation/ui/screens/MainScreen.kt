@@ -84,10 +84,12 @@ fun MainScreen(
         }
     }
 
-    val mapInputListener = remember(activeOverlay) {
+    val currentOverlay by rememberUpdatedState(activeOverlay)
+
+    val mapInputListener = remember {
         object : InputListener {
             override fun onMapTap(map: Map, point: Point) {
-                if (activeOverlay == MainOverlayType.PLACE_PIN || activeOverlay == MainOverlayType.SETUP_PIN) {
+                if (currentOverlay == MainOverlayType.PLACE_PIN || currentOverlay == MainOverlayType.SETUP_PIN) {
                     viewModel.addPin(point.latitude, point.longitude)
                     selectedPinIndex = viewModel.uiState.value.pins.lastIndex
                     activeOverlay = MainOverlayType.SETUP_PIN
@@ -97,7 +99,7 @@ fun MainScreen(
             override fun onMapLongTap(map: Map, point: Point) = Unit
         }
     }
-    val weakMapInputListener = remember(mapInputListener) {
+    val weakMapInputListener = remember {
         WeakReference<InputListener>(mapInputListener)
     }
 
@@ -204,9 +206,6 @@ fun MainScreen(
                     onBackClick = {
                         selectedPinIndex = null
                         activeOverlay = MainOverlayType.NONE
-                        if (state.pins.isNotEmpty()) {
-                            viewModel.generateRoute()
-                        }
                     },
                     onDeleteAllClick = {
                         viewModel.clearAllPins()
