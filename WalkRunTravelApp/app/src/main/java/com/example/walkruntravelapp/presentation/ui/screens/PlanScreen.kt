@@ -49,6 +49,7 @@ fun PlanScreen(
         },
         bottomBar = {
             PlanBottomBar(
+                isGoEnabled = state.user?.doesRunningPlan == true,
                 onBackClick = onBackClick,
                 onGoClick = {
                     val distance = viewModel.getCurrentDayDistanceMeters()
@@ -108,23 +109,27 @@ fun PlanScreen(
                             }
                         }
 
-                        if (state.user?.doesRunningPlan == false) {
-                            Spacer(modifier = Modifier.height(12.dp))
-                            OutlinedButton(
-                                onClick = { viewModel.subscribeToPlan() },
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                                shape = RoundedCornerShape(6.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .defaultMinSize(minHeight = 42.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.plan_subscribe),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                        val isSubscribed = state.user?.doesRunningPlan == true
+
+                        Spacer(modifier = Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = { viewModel.subscribeToPlan() },
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (isSubscribed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                            ),
+                            shape = RoundedCornerShape(6.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 42.dp)
+                        ) {
+                            Text(
+                                text = if (isSubscribed) stringResource(R.string.plan_unsubscribe) else stringResource(R.string.plan_subscribe),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (isSubscribed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                            )
                         }
+
                     }
                 }
             }
@@ -184,6 +189,7 @@ private fun PlanDayRow(
 
 @Composable
 private fun PlanBottomBar(
+    isGoEnabled: Boolean,
     onBackClick: () -> Unit,
     onGoClick: () -> Unit
 ) {
@@ -207,6 +213,7 @@ private fun PlanBottomBar(
 
             Button(
                 onClick = onGoClick,
+                enabled = isGoEnabled,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary

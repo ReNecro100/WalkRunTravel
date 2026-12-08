@@ -9,6 +9,7 @@ import com.example.walkruntravelapp.domain.usecase.auth.LogInWithYandexUseCase
 import com.example.walkruntravelapp.domain.usecase.auth.LogOutUseCase
 import com.example.walkruntravelapp.domain.usecase.auth.RestoreSessionUseCase
 import com.example.walkruntravelapp.domain.usecase.auth.SignInUseCase
+import com.example.walkruntravelapp.domain.usecase.route.GetUserRouteStatsUseCase
 import com.example.walkruntravelapp.domain.usecase.settings.ObserveNotificationsUseCase
 import com.example.walkruntravelapp.domain.usecase.settings.SetNotificationsUseCase
 import com.example.walkruntravelapp.presentation.ui.state.AuthScreenState
@@ -30,7 +31,8 @@ class AuthViewModel @Inject constructor(
     private val restoreSessionUseCase: RestoreSessionUseCase,
     private val logOutUseCase: LogOutUseCase,
     private val observeNotifications: ObserveNotificationsUseCase,
-    private val setNotifications: SetNotificationsUseCase
+    private val setNotifications: SetNotificationsUseCase,
+    private val getUserRouteStats: GetUserRouteStatsUseCase
 ) : ViewModel()
  {
     private fun checkExistingSession() {
@@ -191,14 +193,16 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun toggleNotifications(enabled: Boolean) {
-        fun toggleNotifications(enabled: Boolean) {
-            _uiState.update { it.copy(notificationsEnabled = enabled) }
-            viewModelScope.launch {
-                setNotifications(enabled)
-            }
-        }
-    }
+     fun toggleNotifications(enabled: Boolean) {
+         _uiState.update { it.copy(notificationsEnabled = enabled) }
+         viewModelScope.launch {
+             setNotifications(enabled)
+         }
+     }
+
+     fun updateCurrentUser(user: UserDataModel) {
+         _uiState.update { it.copy(currentUser = user) }
+     }
 
     fun updateActivityStats(walks: Int, runs: Int, travels: Int) {
         _uiState.update {
@@ -209,6 +213,19 @@ class AuthViewModel @Inject constructor(
             )
         }
     }
+     fun refreshUserStats() {
+         viewModelScope.launch {
+             getUserRouteStats().onSuccess { (walks, runs, travels) ->
+                 _uiState.update {
+                     it.copy(
+                         walksCount = walks,
+                         runsCount = runs,
+                         travelsCount = travels
+                     )
+                 }
+             }
+         }
+     }
 
     fun logInWithYandex() {
         viewModelScope.launch {
