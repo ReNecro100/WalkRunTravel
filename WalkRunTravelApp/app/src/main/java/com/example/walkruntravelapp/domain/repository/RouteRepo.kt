@@ -14,4 +14,5 @@ interface RouteRepo {
 
     suspend fun saveRoute(route: RouteModel)
     suspend fun getPlaceName(lat: Double, lon: Double): String?
+    suspend fun getUserRouteStats(): Result<Triple<Int, Int, Int>>
 }

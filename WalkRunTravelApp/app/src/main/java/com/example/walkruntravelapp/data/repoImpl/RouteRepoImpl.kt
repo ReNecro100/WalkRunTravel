@@ -11,6 +11,7 @@ import com.example.walkruntravelapp.data.source.database.remote.entities.RouteDt
 import com.example.walkruntravelapp.data.source.maps.MapsAPI
 import com.example.walkruntravelapp.data.source.maps.entities.toDomain
 import com.example.walkruntravelapp.data.source.maps.entities.toYandexPoint
+import com.example.walkruntravelapp.domain.model.AppError
 import com.example.walkruntravelapp.domain.model.RouteModel
 import com.example.walkruntravelapp.domain.model.RoutePoint
 import com.example.walkruntravelapp.domain.model.TheLocationModel
@@ -19,6 +20,7 @@ import com.example.walkruntravelapp.domain.repository.RouteRepo
 import com.yandex.mapkit.geometry.Point
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
+import java.util.Locale
 import javax.inject.Inject
 
 class RouteRepoImpl @Inject constructor(
@@ -59,52 +61,124 @@ class RouteRepoImpl @Inject constructor(
         pathType: String
     ): Result<RouteModel> = runCatching {
         val currentLoc = getCurrentLocation()
-            ?: throw IllegalStateException("Не удалось определить текущую геопозицию")
+            ?: throw AppError.LocationUnavailable
         val startPoint = Point(currentLoc.latitude, currentLoc.longitude)
 
         val customPins = pins.orEmpty()
         val pinsStayMinutes = customPins.sumOf { it.duration ?: 0 }
 
-        val targetDistance = when {
+        // Проверяем, не превышает ли суммарная длительность остановок на метках заданное время маршрута
+        if (time != null && time > 0 && pinsStayMinutes >= time) {
+            throw AppError.Unknown(
+                "Невозможно построить маршрут: длительность пребывания на метках ($pinsStayMinutes мин) " +
+                        "превышает или равна общему времени маршрута ($time мин)."
+            )
+        }
+
+        val explicitTargetDistance = when {
             distance != null && distance > 0 -> distance
             time != null && time > 0 -> mapsAPI.estimateDistanceFromTime(
                 totalTimeMinutes = time,
                 movementType = type,
                 pinsStayMinutes = pinsStayMinutes
             )
-            type == 3 -> 50_000
-            else -> 1500
+            else -> null
         }
 
-        val isLoop = customPins.size >= 2 &&
-                customPins.first().lat == customPins.last().lat &&
-                customPins.first().lon == customPins.last().lon
+        val effectivePathType = if (type == 3 && customPins.isEmpty()) "Линия" else pathType
 
-        val waypoints = when {
-            customPins.isNotEmpty() -> buildList {
+        // 1. Случай без пользовательских меток
+        if (customPins.isEmpty()) {
+            val targetDist = explicitTargetDistance ?: if (type == 3) 50_000 else 1500
+            val waypoints = when {
+                type == 3 -> listOf(startPoint, mapsAPI.findRandomCityPoint(startPoint, targetDist))
+                effectivePathType == "Линия" -> mapsAPI.generateLinearWaypoints(startPoint, targetDist)
+                else -> mapsAPI.generateLoopWaypoints(startPoint, targetDist)
+            }
+            val mapResult = mapsAPI.buildRoute(movementType = type, waypoints = waypoints)
+            return@runCatching mapResult.toDomain(
+                movementType = type,
+                pathType = effectivePathType,
+                customPins = emptyList()
+            )
+        }
+
+        // 2. Случай с промежуточными метками (pins не пустой)
+        val pinPoints = customPins.map { it.toYandexPoint() }
+        val baseWaypoints = buildList {
+            add(startPoint)
+            addAll(pinPoints)
+            if (effectivePathType == "Круг") {
                 add(startPoint)
-                addAll(customPins.map { it.toYandexPoint() })
             }
-            type == 3 -> {
-                val randomCity = mapsAPI.findRandomCityPoint(startPoint, targetDistance)
-                listOf(startPoint, randomCity)
-            }
-            pathType == "Линия" -> mapsAPI.generateLinearWaypoints(startPoint, targetDistance)
-            else -> mapsAPI.generateLoopWaypoints(startPoint, targetDistance)
         }
 
-        val effectivePathType = when {
-            customPins.isNotEmpty() -> if (isLoop) "Круг" else "Линия"
-            type == 3 -> "Линия"
-            else -> pathType
-        }
-
-        val mapResult = mapsAPI.buildRoute(
+        val baseRoute = mapsAPI.buildRoute(
             movementType = type,
-            waypoints = waypoints
+            waypoints = baseWaypoints,
+            useWaypointsForAll = baseWaypoints.size <= 5
         )
 
-        mapResult.toDomain(
+        // Если задано время — проверяем, укладывается ли (время пути по дорогам + время на метках) в целевое время
+        if (time != null && time > 0) {
+            val totalTimeMinutes = (baseRoute.durationSeconds / 60) + pinsStayMinutes
+            if (totalTimeMinutes > time * 1.15) {
+                throw AppError.Unknown(
+                    "Невозможно уложиться в $time мин: дорога ($totalTimeMinutes мин с учётом остановок на метках) занимает больше времени."
+                )
+            }
+        }
+
+        // Если длина/время не заданы — просто возвращаем маршрут через указанные метки
+        if (explicitTargetDistance == null) {
+            return@runCatching baseRoute.toDomain(
+                movementType = type,
+                pathType = effectivePathType,
+                customPins = customPins
+            )
+        }
+
+        // Если путь только через метки уже длиннее заданного лимита (> +15%) — построить невозможно
+        if (baseRoute.distanceMeters > explicitTargetDistance * 1.15) {
+            throw AppError.Unknown(
+                "Невозможно построить маршрут на ${String.format(Locale.US, "%.1f", explicitTargetDistance / 1000.0)} км: " +
+                        "путь через выбранные метки уже занимает ${String.format(Locale.US, "%.1f", baseRoute.distanceMeters / 1000.0)} км."
+            )
+        }
+
+        // Если путь через метки укладывается в погрешность (±15%) — сразу отдаём его
+        if (baseRoute.distanceMeters >= explicitTargetDistance * 0.85) {
+            return@runCatching baseRoute.toDomain(
+                movementType = type,
+                pathType = effectivePathType,
+                customPins = customPins
+            )
+        }
+
+        // Иначе: метки пройдены по пути, но нужно добрать недостающую дистанцию!
+        val missingMeters = (explicitTargetDistance - baseRoute.distanceMeters).coerceAtLeast(300)
+        val lastPin = pinPoints.last()
+
+        val extendedWaypoints = buildList {
+            add(startPoint)
+            addAll(pinPoints)
+            if (effectivePathType == "Линия") {
+                val tail = mapsAPI.generateLinearWaypoints(lastPin, missingMeters).drop(1)
+                addAll(tail)
+            } else {
+                val detour = mapsAPI.generateLoopWaypoints(lastPin, missingMeters).drop(1).dropLast(1)
+                addAll(detour)
+                add(startPoint)
+            }
+        }
+
+        val finalRoute = mapsAPI.buildRoute(
+            movementType = type,
+            waypoints = extendedWaypoints,
+            useWaypointsForAll = false
+        )
+
+        finalRoute.toDomain(
             movementType = type,
             pathType = effectivePathType,
             customPins = customPins
@@ -140,4 +214,23 @@ class RouteRepoImpl @Inject constructor(
 
         remoteDao.routesTable().insert(routeDto)
     }
+    override suspend fun getUserRouteStats(): Result<Triple<Int, Int, Int>> = runCatching {
+        val userId = remoteDao.getCurrentUserId()
+            ?: return@runCatching Triple(0, 0, 0)
+
+        val routes = remoteDao.routesTable()
+            .select {
+                filter {
+                    eq("user_id", userId)
+                }
+            }
+            .decodeList<RouteDto>()
+
+        val walks = routes.count { it.movementTypeId?.toInt() == 1 }
+        val runs = routes.count { it.movementTypeId?.toInt() == 2 }
+        val travels = routes.count { it.movementTypeId?.toInt() == 3 }
+
+        Triple(walks, runs, travels)
+    }
+
 }

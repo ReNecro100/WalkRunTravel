@@ -50,12 +50,13 @@ class MapsAPI @Inject constructor(
 
     suspend fun buildRoute(
         movementType: Int,
-        waypoints: List<Point>
+        waypoints: List<Point>,
+        useWaypointsForAll: Boolean = false
     ): MapRouteResult = withContext(Dispatchers.Main) {
         require(waypoints.size >= 2) { "Для построения маршрута нужно минимум 2 точки" }
 
         val requestPoints = waypoints.mapIndexed { index, point ->
-            val pointType = if (index == 0 || index == waypoints.lastIndex) {
+            val pointType = if (useWaypointsForAll || index == 0 || index == waypoints.lastIndex) {
                 RequestPointType.WAYPOINT
             } else {
                 RequestPointType.VIAPOINT

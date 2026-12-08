@@ -25,16 +25,25 @@ fun MapRouteResult.toDomain(
     pathType: String,
     customPins: List<RoutePoint>? = null
 ): RouteModel {
-    // 1. Суммируем время пребывания во всех метках (переводим минуты в секунды)
     val pinsStaySeconds = customPins?.sumOf { (it.duration ?: 0) * 60 } ?: 0
+    val routePoints = points.map { it.toDomainPoint() }.toMutableList()
 
-    // 2. Сохраняем пользовательские метки с их названиями и длительностью,
-    //    а следом добавляем все точки построенной геолинии маршрута
-    val combinedPath = buildList {
-        if (!customPins.isNullOrEmpty()) {
-            addAll(customPins)
+    // Привязываем имена и длительность пользовательских меток к ближайшим точкам геолинии,
+    // не нарушая порядок вершин полилинии
+    if (!customPins.isNullOrEmpty() && routePoints.isNotEmpty()) {
+        for (pin in customPins) {
+            val nearestIndex = routePoints.indices.minByOrNull { idx ->
+                val dLat = routePoints[idx].lat - pin.lat
+                val dLon = routePoints[idx].lon - pin.lon
+                dLat * dLat + dLon * dLon
+            }
+            if (nearestIndex != null) {
+                routePoints[nearestIndex] = routePoints[nearestIndex].copy(
+                    name = pin.name,
+                    duration = pin.duration
+                )
+            }
         }
-        addAll(points.map { it.toDomainPoint() })
     }
 
     return RouteModel(
@@ -42,7 +51,7 @@ fun MapRouteResult.toDomain(
         movementType = movementType,
         durationSeconds = durationSeconds + pinsStaySeconds,
         distanceMeters = distanceMeters,
-        path = combinedPath,
+        path = routePoints,
         pathType = pathType
     )
 }
