@@ -3,8 +3,6 @@ package com.example.walkruntravelapp.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.walkruntravelapp.domain.model.RoutePoint
-import com.example.walkruntravelapp.domain.repository.LocationTrackerRepo
-import com.example.walkruntravelapp.domain.repository.RouteRepo
 import com.example.walkruntravelapp.domain.usecase.CreateRoute
 import com.example.walkruntravelapp.domain.usecase.route.GetCurrentLocationUseCase
 import com.example.walkruntravelapp.domain.usecase.route.SaveRouteUseCase

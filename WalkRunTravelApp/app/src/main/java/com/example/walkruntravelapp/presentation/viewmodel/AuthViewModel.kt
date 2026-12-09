@@ -3,7 +3,6 @@ package com.example.walkruntravelapp.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.walkruntravelapp.domain.model.UserDataModel
-import com.example.walkruntravelapp.domain.repository.UserDataRepo
 import com.example.walkruntravelapp.domain.usecase.auth.LogInUseCase
 import com.example.walkruntravelapp.domain.usecase.auth.LogInWithYandexUseCase
 import com.example.walkruntravelapp.domain.usecase.auth.LogOutUseCase

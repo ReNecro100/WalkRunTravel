@@ -3,7 +3,6 @@ package com.example.walkruntravelapp.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.walkruntravelapp.domain.model.RouteModel
-import com.example.walkruntravelapp.domain.repository.AIResponseRepo
 import com.example.walkruntravelapp.domain.usecase.PlanTravel
 import com.example.walkruntravelapp.domain.usecase.chat.ClearChatHistoryUseCase
 import com.example.walkruntravelapp.domain.usecase.chat.ObserveChatHistoryUseCase
