@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.detekt)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kover)
 }
 // 1. Загружаем local.properties
 val localProperties = Properties().apply {
@@ -98,8 +99,36 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
     implementation(libs.androidx.compose.material.icons.core)
     implementation("com.yandex.android:maps.mobile:4.45.0-full")
+    // Unit-тесты (src/test)
+    testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+
+    // Compose UI-тесты (src/androidTest)
+    androidTestImplementation(libs.hilt.android.testing)
+    kspAndroidTest(libs.hilt.compiler)
 }
 
 tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     ignoreFailures = true // <--- ДОБАВЬ ЭТО
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes(
+                    "*_Factory*",
+                    "*_HiltModules*",
+                    "*Hilt_*",
+                    "*_Impl*",
+                    "*BuildConfig*",
+                    "*ComposableSingletons*",
+                    "*.di.*",
+                    "*.ui.theme.*"
+                )
+            }
+        }
+    }
 }
