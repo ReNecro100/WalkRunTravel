@@ -1,6 +1,7 @@
 package com.example.walkruntravelapp.domain
 
 import com.example.walkruntravelapp.domain.model.RouteModel
+import com.example.walkruntravelapp.domain.model.RoutePoint
 import com.example.walkruntravelapp.domain.usecase.CreateRoute
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -8,10 +9,14 @@ import org.junit.Test
 import java.util.Date
 
 class CreateRouteTest {
+    private val samplePath = listOf(
+        RoutePoint(56.32, 44.00),
+        RoutePoint(56.33, 44.01)
+    )
     val routes = listOf(
-        RouteModel(Date(), 0, 0, 100, emptyList(), "circle"),
-        RouteModel(Date(), 0, 0, 450, emptyList(), "circle"),
-        RouteModel(Date(), 0, 0, 495, emptyList(), "circle")
+        RouteModel(Date(), 0, 0, 100, samplePath, "Круг"),
+        RouteModel(Date(), 0, 0, 450, samplePath, "Круг"),
+        RouteModel(Date(), 0, 0, 495, samplePath, "Круг")
     )
     @Test
     fun `selects route with minimal distance error`() = runBlocking {

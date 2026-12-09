@@ -1,8 +1,7 @@
-package com.example.walkruntravelapp
+package com.example.walkruntravelapp.domain.usecases
 
 import com.example.walkruntravelapp.domain.FakeUserDataRepo
 import com.example.walkruntravelapp.domain.model.UserDataModel
-import com.example.walkruntravelapp.domain.usecase.SubscribeToRunningPlan
 import com.example.walkruntravelapp.domain.usecase.UpdateRunningProgress
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
@@ -13,7 +12,8 @@ import org.junit.Assert.assertEquals
 class UpdateRunningProgressTest {
     @Test
     fun `Прибавляет ли единицу он`() = runBlocking{
-        var usecase = UpdateRunningProgress()
+        val fakeUserDataRepo = FakeUserDataRepo()
+        var usecase = UpdateRunningProgress(fakeUserDataRepo)
 
         var result = usecase(UserDataModel(
             uuid = UUID(3, 6),

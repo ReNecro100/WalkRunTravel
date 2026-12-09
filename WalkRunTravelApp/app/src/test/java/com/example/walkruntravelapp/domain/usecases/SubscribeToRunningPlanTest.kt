@@ -1,23 +1,19 @@
-package com.example.walkruntravelapp
+package com.example.walkruntravelapp.domain.usecases
 
-import com.example.walkruntravelapp.domain.FakeForecastRepo
 import com.example.walkruntravelapp.domain.FakeUserDataRepo
 import com.example.walkruntravelapp.domain.model.UserDataModel
-import com.example.walkruntravelapp.domain.usecase.GetForecast
 import com.example.walkruntravelapp.domain.usecase.SubscribeToRunningPlan
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
 import java.util.Date
 import java.util.UUID
 
 class SubscribeToRunningPlanTest {
     @Test
     fun `Меняет false на true`() = runBlocking {
-        var usecase = SubscribeToRunningPlan()
+        val fakeUserDataRepo = FakeUserDataRepo()
+        var usecase = SubscribeToRunningPlan(fakeUserDataRepo)
 
         var result = usecase(UserDataModel(
             uuid = UUID(3, 6),
@@ -35,7 +31,8 @@ class SubscribeToRunningPlanTest {
     }
     @Test
     fun `Меняет true на false`() = runBlocking {
-        var usecase = SubscribeToRunningPlan()
+        val fakeUserDataRepo = FakeUserDataRepo()
+        var usecase = SubscribeToRunningPlan(fakeUserDataRepo)
 
         var result = usecase(UserDataModel(
             uuid = UUID(3, 6),
