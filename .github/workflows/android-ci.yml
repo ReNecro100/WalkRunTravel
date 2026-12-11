@@ -1,0 +1,62 @@
+name: Android CI & Release
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Generate local.properties for CI
+        run: |
+          cat << 'EOF' > local.properties
+          SUPABASE_URL=https://supabase.co
+          SUPABASE_ANON_KEY=ci_dummy_supabase_anon_key
+          MAPKIT_SDK_ANON_KEY=ci_dummy_mapkit_key
+          MAPS_API_KEY=ci_dummy_maps_key
+          YANDEX_CLIENT_ID=ci_dummy_yandex_client_id
+          EOF
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run Detekt static analysis
+        run: ./gradlew detekt --no-configuration-cache
+
+      - name: Run Unit Tests & Kover Coverage Report
+        run: ./gradlew testDebugUnitTest koverHtmlReport --no-configuration-cache
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --no-configuration-cache
+
+      - name: Upload Kover Report & Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: |
+            app/build/reports/kover/html/
+            app/build/outputs/apk/debug/*.apk
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/debug/*.apk
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
