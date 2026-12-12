@@ -38,26 +38,59 @@ suspend fun <T> safeApiCall(call: suspend () -> Response<T>): Result<T> {
     }
 }
 
-fun Throwable.toAppError(): AppError = when (this) {
-    is AppError -> this
-    is java.net.UnknownHostException,
-    is java.net.ConnectException -> AppError.NoInternet
-    is java.net.SocketTimeoutException,
-    is kotlinx.coroutines.TimeoutCancellationException -> AppError.Timeout
-    is retrofit2.HttpException -> when (code()) {
-        401, 403 -> AppError.Unauthorized
-        in 500..599 -> AppError.ServerError
-        else -> AppError.Unknown("Ошибка сервера (${code()}). Попробуйте повторить.")
+private fun String.containsSensitiveTechInfo(): Boolean =
+    contains("http://", ignoreCase = true) ||
+            contains("https://", ignoreCase = true) ||
+            contains("apikey", ignoreCase = true) ||
+            contains("Bearer ", ignoreCase = true) ||
+            contains("supabase", ignoreCase = true) ||
+            contains("Exception", ignoreCase = true)
+
+fun Throwable.toAppError(): AppError {
+    val rawMessage = message.orEmpty()
+
+    // Если это наш безопасный бизнес-текст (без технических URL, ключей и стектрейсов) — пропускаем как есть
+    if (this is AppError && !rawMessage.containsSensitiveTechInfo()) {
+        return AppError.Unknown()
     }
-    else -> {
-        val msg = message.orEmpty()
-        when {
-            msg.contains("Unable to resolve host", ignoreCase = true) ||
-                    msg.contains("Failed to connect", ignoreCase = true) -> AppError.NoInternet
-            msg.contains("timeout", ignoreCase = true) -> AppError.Timeout
-            msg.contains("Invalid login credentials", ignoreCase = true) -> AppError.Unauthorized
-            msg.contains("Маршрут не найден", ignoreCase = true) ||
-                    msg.contains("NetworkErrorBinding", ignoreCase = true) -> AppError.RouteNotFound
+
+    return when (this) {
+        is java.net.UnknownHostException,
+        is java.net.ConnectException -> AppError.NoInternet
+
+        is java.net.SocketTimeoutException,
+        is kotlinx.coroutines.TimeoutCancellationException -> AppError.Timeout
+
+        is retrofit2.HttpException -> when (code()) {
+            401, 403 -> AppError.Unauthorized
+            in 500..599 -> AppError.ServerError
+            else -> AppError.Unknown("Ошибка сервера (${code()}). Попробуйте повторить.")
+        }
+
+        else -> when {
+            rawMessage.contains("Unable to resolve host", ignoreCase = true) ||
+                    rawMessage.contains("Failed to connect", ignoreCase = true) ||
+                    rawMessage.contains("No address associated", ignoreCase = true) -> AppError.NoInternet
+
+            rawMessage.contains("timeout", ignoreCase = true) -> AppError.Timeout
+
+            rawMessage.contains("Invalid login credentials", ignoreCase = true) ||
+                    rawMessage.contains("Unauthorized", ignoreCase = true) ||
+                    rawMessage.contains("401") -> AppError.Unauthorized
+
+            rawMessage.contains("User already registered", ignoreCase = true) ->
+                AppError.Unknown("Пользователь с таким email уже зарегистрирован.")
+
+            rawMessage.contains("Маршрут не найден", ignoreCase = true) ||
+                    rawMessage.contains("NetworkErrorBinding", ignoreCase = true) -> AppError.RouteNotFound
+
+            rawMessage.contains("526") ||
+                    rawMessage.contains("502") ||
+                    rawMessage.contains("503") ||
+                    rawMessage.contains("504") ||
+                    rawMessage.contains("ssl", ignoreCase = true) ||
+                    rawMessage.contains("certificate", ignoreCase = true) -> AppError.ServerError
+
             else -> AppError.Unknown()
         }
     }
