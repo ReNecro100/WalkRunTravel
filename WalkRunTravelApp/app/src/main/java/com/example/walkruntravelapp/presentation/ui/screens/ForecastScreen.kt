@@ -101,10 +101,6 @@ fun ForecastScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(Unit) {
-        viewModel.loadForecast()
-    }
-
     val currentForecast = state.forecast
     val currentStyle = currentForecast?.let {
         mapConditionToStyle(it.condition, it.temperature, it.windSpeed)

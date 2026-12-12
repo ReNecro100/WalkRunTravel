@@ -70,6 +70,19 @@ fun MainScreen(
         ImageProvider.fromBitmap(createPinBitmap(android.graphics.Color.parseColor("#F5B800")))
     }
 
+    fun checkLocationGranted(ctx: android.content.Context): Boolean {
+        val fine = androidx.core.content.ContextCompat.checkSelfPermission(
+            ctx, android.Manifest.permission.ACCESS_FINE_LOCATION
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val coarse = androidx.core.content.ContextCompat.checkSelfPermission(
+            ctx, android.Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        return fine || coarse
+    }
+
+    var hasLocationPermission by remember { mutableStateOf(checkLocationGranted(context)) }
+    var showLocationRationale by remember { mutableStateOf(false) }
+
     DisposableEffect(lifecycleOwner, mapView) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -80,6 +93,14 @@ fun MainScreen(
                 Lifecycle.Event.ON_STOP -> {
                     mapView.onStop()
                     MapKitFactory.getInstance().onStop()
+                }
+                Lifecycle.Event.ON_RESUME -> {
+                    val granted = checkLocationGranted(context)
+                    hasLocationPermission = granted
+                    if (granted) {
+                        showLocationRationale = false
+                        viewModel.loadCurrentLocation()
+                    }
                 }
                 else -> Unit
             }
@@ -146,13 +167,13 @@ fun MainScreen(
         WeakReference<MapObjectTapListener>(placemarkTapListener)
     }
 
-    var showLocationRationale by remember { mutableStateOf(false) }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         val granted = permissions[android.Manifest.permission.ACCESS_FINE_LOCATION] == true ||
                 permissions[android.Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        hasLocationPermission = granted
         if (granted) {
             showLocationRationale = false
             viewModel.loadCurrentLocation()
@@ -162,10 +183,9 @@ fun MainScreen(
     }
 
     LaunchedEffect(Unit) {
-        val hasFine = androidx.core.content.ContextCompat.checkSelfPermission(
-            context, android.Manifest.permission.ACCESS_FINE_LOCATION
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (hasFine) {
+        if (checkLocationGranted(context)) {
+            hasLocationPermission = true
+            showLocationRationale = false
             viewModel.loadCurrentLocation()
         } else {
             locationPermissionLauncher.launch(
@@ -296,7 +316,8 @@ fun MainScreen(
                         } else {
                             MainOverlayType.MODE_SELECT
                         }
-                    }
+                    },
+                    goEnabled = hasLocationPermission
                 )
             }
         },
@@ -497,7 +518,8 @@ private fun MainBottomBar(
     isBackActionLeft: Boolean,
     onLeftClick: () -> Unit,
     onGoClick: () -> Unit,
-    onModeClick: () -> Unit
+    onModeClick: () -> Unit,
+    goEnabled: Boolean = true
 ) {
     val modeIconRes = when (selectedMovementType) {
         2 -> R.drawable.ic_run
@@ -541,7 +563,8 @@ private fun MainBottomBar(
                 ),
                 shape = RoundedCornerShape(6.dp),
                 contentPadding = PaddingValues(horizontal = 28.dp, vertical = 8.dp),
-                modifier = Modifier.defaultMinSize(minHeight = 42.dp)
+                modifier = Modifier.defaultMinSize(minHeight = 42.dp),
+                enabled = goEnabled
             ) {
                 Text(
                     text = if (isTracking) {

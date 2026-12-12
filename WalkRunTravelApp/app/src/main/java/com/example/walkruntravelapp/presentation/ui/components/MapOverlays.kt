@@ -129,12 +129,15 @@ fun RangeTimeOverlay(
     modifier: Modifier = Modifier
 ) {
     var isDistanceMode by remember { mutableStateOf(true) }
-    var inputValue by remember {
+    val isTravel = state.selectedMovementType == 3
+    var inputValue by remember(state.selectedMovementType) {
         mutableStateOf(
             if (state.targetDistanceMeters != null) {
                 (state.targetDistanceMeters / 1000.0).toString()
             } else {
-                state.targetTimeMinutes?.toString().orEmpty()
+                state.targetTimeMinutes?.let { mins ->
+                    if (isTravel) (mins / 420).coerceAtLeast(1).toString() else mins.toString()
+                }.orEmpty()
             }
         )
     }
@@ -190,13 +193,18 @@ fun RangeTimeOverlay(
                         viewModel.updateTargetDistance(num?.let { (it * 1000).toInt() })
                         viewModel.updateTargetTime(null)
                     } else {
-                        viewModel.updateTargetTime(num?.toInt())
+                        val minutes = num?.toInt()?.let { if (isTravel) it * 420 else it }
+                        viewModel.updateTargetTime(minutes)
                         viewModel.updateTargetDistance(null)
                     }
                 },
                 placeholder = {
                     Text(
-                        text = if (isDistanceMode) "Значение (в км)" else "Значение (в мин)",
+                        text = when {
+                            isDistanceMode -> "Значение (в км)"
+                            isTravel -> "Значение (в дн.)"
+                            else -> "Значение (в мин)"
+                        },
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                     )

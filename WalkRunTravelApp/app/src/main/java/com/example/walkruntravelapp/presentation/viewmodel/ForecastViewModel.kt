@@ -22,11 +22,20 @@ class ForecastViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ForecastScreenState())
     val uiState: StateFlow<ForecastScreenState> = _uiState.asStateFlow()
 
-    fun loadForecast(time: LocalDateTime = LocalDateTime.now()) {
+    private var lastLat: Double? = null
+    private var lastLon: Double? = null
+
+    fun loadForecast(
+        time: LocalDateTime = LocalDateTime.now(),
+        lat: Double? = lastLat,
+        lon: Double? = lastLon
+    ) {
+        lastLat = lat
+        lastLon = lon
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            getForecast(time)
+            getForecast(time, lat, lon)
                 .onSuccess { model ->
                     _uiState.update {
                         it.copy(

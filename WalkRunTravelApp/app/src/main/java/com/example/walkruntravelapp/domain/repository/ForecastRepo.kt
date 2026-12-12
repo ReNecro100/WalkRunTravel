@@ -4,5 +4,9 @@ import com.example.walkruntravelapp.domain.model.ForecastModel
 import java.time.LocalDateTime
 
 interface ForecastRepo {
-    suspend fun getGeneralForecast(time: LocalDateTime): Result<ForecastModel>
+    suspend fun getGeneralForecast(
+        time: LocalDateTime,
+        lat: Double? = null,
+        lon: Double? = null
+    ): Result<ForecastModel>
 }

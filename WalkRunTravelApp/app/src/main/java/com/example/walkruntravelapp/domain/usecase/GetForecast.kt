@@ -12,7 +12,9 @@ class GetForecast @Inject constructor(
     private val forecastRepo: ForecastRepo
 ) {
     // Просто пробрасываем Result из репозитория наверх, во ViewModel
-    suspend operator fun invoke(time: LocalDateTime): Result<ForecastModel> {
-        return forecastRepo.getGeneralForecast(time)
-    }
+    suspend operator fun invoke(
+        time: LocalDateTime,
+        lat: Double? = null,
+        lon: Double? = null
+    ): Result<ForecastModel> = forecastRepo.getGeneralForecast(time, lat, lon)
 }

@@ -104,7 +104,11 @@ class MainActivity : ComponentActivity() {
                         when (currentScreen) {
                             "main" -> MainScreen(
                                 viewModel = mainViewModel,
-                                onWeatherClick = { currentScreen = "forecast" },
+                                onWeatherClick = {
+                                    val start = mainState.customStartPoint
+                                    forecastViewModel.loadForecast(lat = start?.lat, lon = start?.lon)
+                                    currentScreen = "forecast"
+                                },
                                 onProfileClick = { currentScreen = "profile" },
                                 onPlanClick = { currentScreen = "plan" },
                                 onDiscussRouteClick = { route ->
@@ -115,7 +119,11 @@ class MainActivity : ComponentActivity() {
 
                             "profile" -> ProfileScreen(
                                 viewModel = authViewModel,
-                                onWeatherClick = { currentScreen = "forecast" },
+                                onWeatherClick = {
+                                    val start = mainState.customStartPoint
+                                    forecastViewModel.loadForecast(lat = start?.lat, lon = start?.lon)
+                                    currentScreen = "forecast"
+                                },
                                 onBackClick = { currentScreen = "main" },
                                 onRunningPlanClick = { currentScreen = "plan" },
                                 onBuildRouteClick = { currentScreen = "main" },
@@ -132,7 +140,11 @@ class MainActivity : ComponentActivity() {
                             "plan" -> PlanScreen(
                                 viewModel = planViewModel,
                                 currentUser = authState.currentUser,
-                                onWeatherClick = { currentScreen = "forecast" },
+                                onWeatherClick = {
+                                    val start = mainState.customStartPoint
+                                    forecastViewModel.loadForecast(lat = start?.lat, lon = start?.lon)
+                                    currentScreen = "forecast"
+                                },
                                 onProfileClick = { currentScreen = "profile" },
                                 onBackClick = { currentScreen = "main" },
                                 onStartDayRoute = { distanceMeters ->
@@ -146,7 +158,11 @@ class MainActivity : ComponentActivity() {
 
                             "chat" -> ChatScreen(
                                 viewModel = chatViewModel,
-                                onWeatherClick = { currentScreen = "forecast" },
+                                onWeatherClick = {
+                                    val start = mainState.customStartPoint
+                                    forecastViewModel.loadForecast(lat = start?.lat, lon = start?.lon)
+                                    currentScreen = "forecast"
+                                },
                                 onProfileClick = { currentScreen = "profile" },
                                 onBackClick = { currentScreen = "main" }
                             )

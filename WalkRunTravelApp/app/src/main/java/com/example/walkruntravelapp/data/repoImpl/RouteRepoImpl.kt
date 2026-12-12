@@ -92,13 +92,22 @@ class RouteRepoImpl @Inject constructor(
             else -> null
         }
 
-        val effectivePathType = if (type == 3 && customPins.isEmpty()) "Линия" else pathType
+        val effectivePathType = pathType
 
         // 1. Случай без пользовательских меток
         if (customPins.isEmpty()) {
-            val targetDist = explicitTargetDistance ?: if (type == 3) 50_000 else 1500
+            val targetDist = explicitTargetDistance ?: if (type == 3) 120_000 else 1500
             val waypoints = when {
-                type == 3 -> listOf(startPoint, mapsAPI.findRandomCityPoint(startPoint, targetDist))
+                type == 3 && effectivePathType == "Круг" -> {
+                    // Путешествие туда и обратно: ищем город на половине дистанции и возвращаемся в старт
+                    val destinationCity = mapsAPI.findRandomCityPoint(startPoint, targetDist / 2)
+                    listOf(startPoint, destinationCity, startPoint)
+                }
+                type == 3 -> {
+                    // Линейное путешествие в одну сторону до целевого города
+                    val destinationCity = mapsAPI.findRandomCityPoint(startPoint, targetDist)
+                    listOf(startPoint, destinationCity)
+                }
                 effectivePathType == "Линия" -> mapsAPI.generateLinearWaypoints(startPoint, targetDist)
                 else -> mapsAPI.generateLoopWaypoints(startPoint, targetDist)
             }
@@ -109,6 +118,7 @@ class RouteRepoImpl @Inject constructor(
                 customPins = emptyList()
             )
         }
+
 
         // 2. Случай с промежуточными метками (pins не пустой)
         val pinPoints = customPins.map { it.toYandexPoint() }

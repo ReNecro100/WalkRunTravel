@@ -31,12 +31,20 @@ class ForecastRepoImpl @Inject constructor(
     private val localDao: LocalDao // <-- Раскомментируй для Практики 16 (Room)
 ) : ForecastRepo, LocationTrackerRepo {
 
-    override suspend fun getGeneralForecast(time: LocalDateTime): Result<ForecastModel> {
-        val currentLocation = withTimeoutOrNull(7000L.milliseconds) {
-            getCurrentLocation()
+    override suspend fun getGeneralForecast(
+        time: LocalDateTime,
+        lat: Double?,
+        lon: Double?
+    ): Result<ForecastModel> {
+        val targetLocation = if (lat != null && lon != null) {
+            TheLocationModel(latitude = lat, longitude = lon)
+        } else {
+            withTimeoutOrNull(3000L.milliseconds) {
+                getCurrentLocation()
+            }
         }
 
-        if (currentLocation == null) {
+        if (targetLocation == null) {
             val cached = localDao.getCachedForecast()
             if (cached != null) {
                 return Result.success(cached.toDomain(time))
@@ -47,7 +55,7 @@ class ForecastRepoImpl @Inject constructor(
         }
 
         val networkResult = safeApiCall {
-            api.getForecast(currentLocation.latitude, currentLocation.longitude)
+            api.getForecast(targetLocation.latitude, targetLocation.longitude)
         }
 
         return if (networkResult.isSuccess) {
