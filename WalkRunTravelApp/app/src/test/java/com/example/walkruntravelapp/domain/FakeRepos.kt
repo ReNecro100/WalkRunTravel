@@ -37,7 +37,8 @@ class FakeRouteRepo(
         distance: Int?,
         time: Int?,
         pins: List<RoutePoint>?,
-        pathType: String
+        pathType: String,
+        customStart: RoutePoint?
     ): Result<RouteModel> {
         if (shouldFail || (distance == null && time == null && pins.isNullOrEmpty())) {
             return Result.failure(Exception("Fake network error in generateRoute"))
