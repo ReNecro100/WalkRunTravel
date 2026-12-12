@@ -108,7 +108,11 @@ class FakeAIResponseRepo : AIResponseRepo {
 class FakeForecastRepo : ForecastRepo {
     var shouldFail: Boolean = false
 
-    override suspend fun getGeneralForecast(time: LocalDateTime): Result<ForecastModel> {
+    override suspend fun getGeneralForecast(
+        time: LocalDateTime,
+        lat: Double?,
+        lon: Double?
+    ): Result<ForecastModel> {
         if (shouldFail) {
             return Result.failure(AppError.NoInternet)
         }
