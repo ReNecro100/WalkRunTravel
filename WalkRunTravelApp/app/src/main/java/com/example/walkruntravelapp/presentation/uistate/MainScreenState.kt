@@ -14,5 +14,6 @@ data class MainScreenState(
     val currentRoute: RouteModel? = null,
     val isTracking: Boolean = false,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val customStartPoint: RoutePoint? = null
 )

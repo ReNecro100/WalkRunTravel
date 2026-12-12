@@ -266,6 +266,7 @@ fun SetupPinOverlay(
     pin: RoutePoint,
     onSavePin: (name: String, durationMinutes: Int) -> Unit,
     onClose: () -> Unit,
+    onSetAsStartClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var name by remember(pinIndex, pin) { mutableStateOf(pin.name.orEmpty()) }
@@ -277,6 +278,18 @@ fun SetupPinOverlay(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
+        OutlinedButton(
+            onClick = onSetAsStartClick,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+            shape = RoundedCornerShape(6.dp),
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 36.dp)
+        ) {
+            Text(
+                text = "Сделать точкой старта",
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
 // Поле "Название"
         CompactPinInput(
             value = name,

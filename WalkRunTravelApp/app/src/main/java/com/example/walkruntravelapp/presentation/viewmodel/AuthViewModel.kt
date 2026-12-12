@@ -214,19 +214,24 @@ class AuthViewModel @Inject constructor(
     }
      fun refreshUserStats() {
          viewModelScope.launch {
-             getUserRouteStats().onSuccess { (walks, runs, travels) ->
-                 _uiState.update {
-                     it.copy(
-                         walksCount = walks,
-                         runsCount = runs,
-                         travelsCount = travels
-                     )
+             getUserRouteStats()
+                 .onSuccess { (walks, runs, travels) ->
+                     _uiState.update {
+                         it.copy(
+                             walksCount = walks,
+                             runsCount = runs,
+                             travelsCount = travels
+                         )
+                     }
                  }
-             }
+                 .onFailure { error ->
+                     android.util.Log.e("RouteStats", "Failed to load stats", error)
+                 }
          }
      }
 
-    fun logInWithYandex() {
+
+     fun logInWithYandex() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             logInWithYandexUseCase()

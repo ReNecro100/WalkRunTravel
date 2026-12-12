@@ -28,9 +28,18 @@ class MainViewModel @Inject constructor(
     fun loadCurrentLocation() {
         viewModelScope.launch {
             val location = getCurrentLocation()
-            _uiState.update { it.copy(currentLocation = location) }
+            _uiState.update { state ->
+                val defaultStart = state.customStartPoint ?: location?.let {
+                    RoutePoint(lat = it.latitude, lon = it.longitude, name = "Старт", duration = 0)
+                }
+                state.copy(
+                    currentLocation = location,
+                    customStartPoint = defaultStart
+                )
+            }
         }
     }
+
 
     fun selectMovementType(type: Int) {
         _uiState.update { it.copy(selectedMovementType = type) }
@@ -71,10 +80,19 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    // Удаление всех меток
-    fun clearAllPins() {
-        _uiState.update { it.copy(pins = emptyList()) }
+    fun setCustomStartPoint(point: RoutePoint?) {
+        _uiState.update { it.copy(customStartPoint = point) }
     }
+
+    fun clearAllPins() {
+        _uiState.update { state ->
+            val gpsStart = state.currentLocation?.let {
+                RoutePoint(lat = it.latitude, lon = it.longitude, name = "Старт", duration = 0)
+            }
+            state.copy(pins = emptyList(), customStartPoint = gpsStart)
+        }
+    }
+
 
     // Построение маршрута
     fun generateRoute() {
@@ -87,7 +105,8 @@ class MainViewModel @Inject constructor(
                 distance = state.targetDistanceMeters,
                 time = state.targetTimeMinutes,
                 pins = state.pins.ifEmpty { null },
-                pathType = state.routeType
+                pathType = state.routeType,
+                customStart = state.customStartPoint
             ).onSuccess { route ->
                 val finalRoute = route.copy(pathType = state.routeType)
                 _uiState.update {
@@ -106,15 +125,34 @@ class MainViewModel @Inject constructor(
             }
         }
     }
-
     // Кнопка GO (старт / завершение трекинга)
     fun toggleTracking() {
-        val wasTracking = _uiState.value.isTracking
-        if (wasTracking) {
-            saveCurrentRoute()
+        val state = _uiState.value
+        val route = state.currentRoute ?: return
+
+        if (state.isTracking) {
+            viewModelScope.launch {
+                runCatching {
+                    saveRoute(route)
+                }.onFailure { error ->
+                    android.util.Log.e("RouteSave", "Failed to save route", error)
+                    _uiState.update {
+                        it.copy(errorMessage = "Ошибка сохранения маршрута")
+                    }
+                }
+                _uiState.update {
+                    it.copy(
+                        isTracking = false,
+                        currentRoute = null
+                    )
+                }
+            }
+        } else {
+            _uiState.update { it.copy(isTracking = true) }
         }
-        _uiState.update { it.copy(isTracking = !wasTracking) }
     }
+
+
 
     fun saveCurrentRoute() {
         val route = _uiState.value.currentRoute ?: return

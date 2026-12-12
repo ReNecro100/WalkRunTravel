@@ -8,6 +8,7 @@ import android.location.LocationManager
 import androidx.core.content.ContextCompat
 import com.example.walkruntravelapp.data.source.database.remote.RemoteDao
 import com.example.walkruntravelapp.data.source.database.remote.entities.RouteDto
+import com.example.walkruntravelapp.data.source.database.remote.entities.RouteMovementTypeDto
 import com.example.walkruntravelapp.data.source.maps.MapsAPI
 import com.example.walkruntravelapp.data.source.maps.entities.toDomain
 import com.example.walkruntravelapp.data.source.maps.entities.toYandexPoint
@@ -58,11 +59,17 @@ class RouteRepoImpl @Inject constructor(
         distance: Int?,
         time: Int?,
         pins: List<RoutePoint>?,
-        pathType: String
+        pathType: String,
+
+        customStart: RoutePoint?
     ): Result<RouteModel> = runCatching {
-        val currentLoc = getCurrentLocation()
-            ?: throw AppError.LocationUnavailable
-        val startPoint = Point(currentLoc.latitude, currentLoc.longitude)
+        val startPoint = if (customStart != null) {
+            Point(customStart.lat, customStart.lon)
+        } else {
+            val currentLoc = getCurrentLocation() ?: throw AppError.LocationUnavailable
+            Point(currentLoc.latitude, currentLoc.longitude)
+        }
+
 
         val customPins = pins.orEmpty()
         val pinsStayMinutes = customPins.sumOf { it.duration ?: 0 }
@@ -203,6 +210,7 @@ class RouteRepoImpl @Inject constructor(
             ) { "${it.lon} ${it.lat}" }
 
         val routeDto = RouteDto(
+            id = System.currentTimeMillis(),
             userId = userId,
             movementTypeId = route.movementType.toShort(),
             startedAt = Instant.ofEpochMilli(route.createdAt.time).toString(),
@@ -219,12 +227,12 @@ class RouteRepoImpl @Inject constructor(
             ?: return@runCatching Triple(0, 0, 0)
 
         val routes = remoteDao.routesTable()
-            .select {
+            .select(io.github.jan.supabase.postgrest.query.Columns.list("movement_type_id")) {
                 filter {
                     eq("user_id", userId)
                 }
             }
-            .decodeList<RouteDto>()
+            .decodeList<RouteMovementTypeDto>()
 
         val walks = routes.count { it.movementTypeId?.toInt() == 1 }
         val runs = routes.count { it.movementTypeId?.toInt() == 2 }
@@ -232,5 +240,6 @@ class RouteRepoImpl @Inject constructor(
 
         Triple(walks, runs, travels)
     }
+
 
 }

@@ -9,7 +9,9 @@ interface RouteRepo {
         distance: Int? = null,
         time: Int? = null,
         pins: List<RoutePoint>? = null,
-        pathType: String = "Круг"
+        pathType: String = "Круг",
+
+        customStart: RoutePoint? = null
     ): Result<RouteModel>
 
     suspend fun saveRoute(route: RouteModel)

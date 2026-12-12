@@ -1,7 +1,9 @@
 package com.example.walkruntravelapp.presentation.ui.screens
 
+import android.R.attr.textColor
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,6 +28,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.walkruntravelapp.R
 import com.example.walkruntravelapp.domain.model.RouteModel
+import com.example.walkruntravelapp.domain.model.RoutePoint
 import com.example.walkruntravelapp.presentation.ui.components.*
 import com.example.walkruntravelapp.presentation.viewmodel.MainViewModel
 import com.yandex.mapkit.MapKitFactory
@@ -34,7 +37,10 @@ import com.yandex.mapkit.geometry.Polyline
 import com.yandex.mapkit.map.CameraPosition
 import com.yandex.mapkit.map.InputListener
 import com.yandex.mapkit.map.Map
+import com.yandex.mapkit.map.MapObject
+import com.yandex.mapkit.map.MapObjectDragListener
 import com.yandex.mapkit.map.MapObjectTapListener
+import com.yandex.mapkit.map.PlacemarkMapObject
 import com.yandex.mapkit.map.TextStyle
 import com.yandex.mapkit.mapview.MapView
 import com.yandex.runtime.image.ImageProvider
@@ -61,7 +67,7 @@ fun MainScreen(
 
     val mapView = remember { MapView(context) }
     val pinIconProvider = remember {
-        ImageProvider.fromBitmap(createPinBitmap())
+        ImageProvider.fromBitmap(createPinBitmap(android.graphics.Color.parseColor("#F5B800")))
     }
 
     DisposableEffect(lifecycleOwner, mapView) {
@@ -101,6 +107,29 @@ fun MainScreen(
     }
     val weakMapInputListener = remember {
         WeakReference<InputListener>(mapInputListener)
+    }
+
+    val startDragListener = remember {
+        object : MapObjectDragListener {
+            override fun onMapObjectDragStart(mapObject: MapObject) = Unit
+            override fun onMapObjectDrag(mapObject: MapObject, point: Point) = Unit
+            override fun onMapObjectDragEnd(mapObject: MapObject) {
+                val placemark = mapObject as? PlacemarkMapObject ?: return
+                val newPos = placemark.geometry
+                viewModel.setCustomStartPoint(
+                    RoutePoint(
+                        lat = newPos.latitude,
+                        lon = newPos.longitude,
+                        name = "Старт",
+                        duration = 0
+                    )
+                )
+            }
+        }
+    }
+
+    val weakStartDragListener = remember {
+        WeakReference<MapObjectDragListener>(startDragListener)
     }
 
     val placemarkTapListener = remember {
@@ -172,6 +201,24 @@ fun MainScreen(
                 strokeWidth = 5f
             }
         }
+        state.customStartPoint?.let { start ->
+            mapObjects.addPlacemark().apply {
+                geometry = Point(start.lat, start.lon)
+                isDraggable = true
+                setDragListener(weakStartDragListener)
+                setIcon(ImageProvider.fromBitmap(createPinBitmap(android.graphics.Color.parseColor("#F5B800"))))
+                setText(
+                    start.name ?: "Старт",
+                    TextStyle().apply {
+                        size = 11f
+                        color = textColor
+                        outlineColor = Color.BLACK
+                        placement = TextStyle.Placement.BOTTOM
+                    }
+                )
+            }
+        }
+
 
         state.pins.forEachIndexed { index, pin ->
             mapObjects.addPlacemark().apply {
@@ -383,7 +430,13 @@ fun MainScreen(
                                 selectedPinIndex = null
                                 activeOverlay = MainOverlayType.PLACE_PIN
                             },
-                            modifier = Modifier
+                            onSetAsStartClick = {
+                                viewModel.setCustomStartPoint(pin.copy(name = "Старт"))
+                                viewModel.removePin(idx)
+                                selectedPinIndex = null
+                                activeOverlay = MainOverlayType.PLACE_PIN
+                            },
+                                    modifier = Modifier
                                 .align(Alignment.Center)
                                 .offset(y = (-65).dp)
                         )
@@ -510,7 +563,7 @@ private fun MainBottomBar(
         }
     }
 }
-private fun createPinBitmap(): Bitmap {
+private fun createPinBitmap(parseColor: Int): Bitmap {
     val size = 54
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)

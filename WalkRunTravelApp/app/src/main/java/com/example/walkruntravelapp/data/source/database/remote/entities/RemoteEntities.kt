@@ -117,3 +117,11 @@ data class ChatDto(
     @SerialName("is_user")
     val isUser: Boolean? = null // bool
 )
+
+
+
+@kotlinx.serialization.Serializable
+data class RouteMovementTypeDto(
+    @kotlinx.serialization.SerialName("movement_type_id")
+    val movementTypeId: Short? = null
+)

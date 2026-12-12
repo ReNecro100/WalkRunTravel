@@ -13,7 +13,9 @@ class CreateRoute @Inject constructor(
         distance: Int?,
         time: Int?,
         pins: List<RoutePoint>?,
-        pathType: String = "Круг"
+        pathType: String = "Круг",
+
+        customStart: RoutePoint? = null
     ): Result<RouteModel> {
         val attempts = when {
             type == 3 -> 2
@@ -25,7 +27,7 @@ class CreateRoute @Inject constructor(
         var lastError: Throwable? = null
 
         repeat(attempts) {
-            val routeResult = routeRepo.generateRoute(type, distance, time, pins, pathType)
+            val routeResult = routeRepo.generateRoute(type, distance, time, pins, pathType, customStart)
 
             routeResult.onFailure { error ->
                 lastError = error
