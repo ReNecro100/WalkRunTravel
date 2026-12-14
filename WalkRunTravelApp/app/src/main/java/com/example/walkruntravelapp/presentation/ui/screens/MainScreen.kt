@@ -207,7 +207,7 @@ fun MainScreen(
         )
     }
 
-    LaunchedEffect(state.pins, state.currentRoute) {
+    LaunchedEffect(state.pins, state.currentRoute, state.customStartPoint) {
         val mapObjects = mapView.mapWindow.map.mapObjects
         mapObjects.clear()
 
