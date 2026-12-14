@@ -24,6 +24,11 @@ import java.time.Instant
 import java.util.Locale
 import javax.inject.Inject
 
+/**
+ * Реализация [RouteRepo] и [LocationTrackerRepo].
+ * Отвечает за построение маршрутов через Yandex MapKit SDK, обратное геокодирование
+ * и синхронизацию треков с таблицей `routes` в Supabase.
+ */
 class RouteRepoImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val mapsAPI: MapsAPI,

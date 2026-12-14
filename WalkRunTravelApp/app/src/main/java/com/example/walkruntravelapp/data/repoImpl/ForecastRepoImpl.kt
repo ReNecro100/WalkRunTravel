@@ -26,6 +26,10 @@ import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * Реализация [ForecastRepo] и [LocationTrackerRepo].
+ * Обеспечивает загрузку прогноза погоды с offline-first кэшированием в локальной БД Room3.
+ */
 class ForecastRepoImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val api: ForecastAPI,

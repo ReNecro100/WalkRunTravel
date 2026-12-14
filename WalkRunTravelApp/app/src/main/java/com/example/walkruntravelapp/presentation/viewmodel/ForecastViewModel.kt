@@ -15,6 +15,10 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import javax.inject.Inject
 
+/**
+ * ViewModel экрана прогноза погоды.
+ * Загружает метеоданные по координатам стартовой точки и формирует рекомендации для активности.
+ */
 @HiltViewModel
 class ForecastViewModel @Inject constructor(
     private val getForecast: GetForecast

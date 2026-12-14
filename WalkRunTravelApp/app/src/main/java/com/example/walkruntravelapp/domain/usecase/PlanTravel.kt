@@ -6,6 +6,10 @@ import com.example.walkruntravelapp.domain.repository.RouteRepo
 import java.util.Locale
 import javax.inject.Inject
 
+/**
+ * Сценарий использования для формирования туристической справки по построенному маршруту
+ * с определением конечного населённого пункта и запросом рекомендаций у ИИ-гида.
+ */
 class PlanTravel @Inject constructor(
     private val aiResponseRepo: AIResponseRepo,
     private val routeRepo: RouteRepo

@@ -17,6 +17,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel экрана чата с ИИ-гидом.
+ * Управляет отправкой сообщений, отображением истории диалога и обсуждением маршрутов путешествий.
+ */
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     private val sendChatMessage: SendChatMessageUseCase,

@@ -16,6 +16,10 @@ import kotlinx.coroutines.flow.map
 import java.time.Instant
 import javax.inject.Inject
 
+/**
+ * Реализация [AIResponseRepo].
+ * Выполняет запросы к Supabase Edge Function ИИ-гида и сохраняет переписку в Room3.
+ */
 class AIResponseRepoImpl @Inject constructor(
     private val api: AIResponseAPI,
     private val localDao: LocalDao,

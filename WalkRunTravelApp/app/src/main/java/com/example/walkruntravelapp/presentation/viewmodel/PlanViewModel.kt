@@ -14,6 +14,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel экрана плана пробежек.
+ * Вычисляет текущий уровень и день программы тренировок и управляет подпиской.
+ */
 @HiltViewModel
 class PlanViewModel @Inject constructor(
     private val subscribeToRunningPlan: SubscribeToRunningPlan,

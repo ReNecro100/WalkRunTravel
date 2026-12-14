@@ -23,6 +23,11 @@ import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
+/**
+ * ViewModel экранов авторизации, регистрации и профиля пользователя.
+ * Обеспечивает вход по логину/паролю, OAuth Яндекс ID, восстановление сессии,
+ * управление уведомлениями и загрузку статистики маршрутов.
+ */
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val logInUseCase: LogInUseCase,
