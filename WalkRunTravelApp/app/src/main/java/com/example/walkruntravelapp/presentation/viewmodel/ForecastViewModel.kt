@@ -2,6 +2,7 @@ package com.example.walkruntravelapp.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.walkruntravelapp.domain.model.AppError
 import com.example.walkruntravelapp.domain.model.ForecastModel
 import com.example.walkruntravelapp.domain.usecase.GetForecast
 import com.example.walkruntravelapp.presentation.ui.state.ForecastScreenState
@@ -14,6 +15,10 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import javax.inject.Inject
 
+/**
+ * ViewModel экрана прогноза погоды.
+ * Загружает метеоданные по координатам стартовой точки и формирует рекомендации для активности.
+ */
 @HiltViewModel
 class ForecastViewModel @Inject constructor(
     private val getForecast: GetForecast
@@ -46,10 +51,11 @@ class ForecastViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
+                    val msg = (error as? AppError)?.userMessage ?: "Нет подключения к интернету. Не удалось загрузить погоду."
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.localizedMessage ?: "Ошибка загрузки погоды"
+                            errorMessage = error.localizedMessage ?: msg
                         )
                     }
                 }

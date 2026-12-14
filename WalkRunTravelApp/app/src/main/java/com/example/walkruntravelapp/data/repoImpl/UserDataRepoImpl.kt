@@ -18,6 +18,11 @@ import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
+/**
+ * Реализация [UserDataRepo].
+ * Управляет аутентификацией через Supabase Auth и Yandex AuthSDK,
+ * профилем пользователя в БД и прогрессом плана пробежек.
+ */
 class UserDataRepoImpl @Inject constructor(
     private val remoteDao: RemoteDao,
     private val localDao: LocalDao,

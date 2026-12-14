@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Реализация [SettingsRepo] на базе Jetpack Preferences DataStore.
+ */
 private val Context.dataStore by preferencesDataStore(name = "wrt_settings")
 
 @Singleton

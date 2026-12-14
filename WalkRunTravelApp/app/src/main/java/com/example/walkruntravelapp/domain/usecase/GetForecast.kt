@@ -8,6 +8,9 @@ import com.example.walkruntravelapp.domain.repository.RouteRepo
 import java.time.LocalDateTime
 import javax.inject.Inject
 
+/**
+ * Сценарий использования для получения прогноза погоды на указанное время и координаты.
+ */
 class GetForecast @Inject constructor(
     private val forecastRepo: ForecastRepo
 ) {

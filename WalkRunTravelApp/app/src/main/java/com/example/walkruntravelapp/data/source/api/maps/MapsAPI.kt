@@ -40,6 +40,10 @@ import kotlin.coroutines.resumeWithException
 import kotlin.math.cos
 import kotlin.math.sin
 
+/**
+ * Обёртка над Yandex MapKit SDK для расчёта дистанции, подбора целевых точек
+ * и построения пешеходных, беговых и автомобильных маршрутов.
+ */
 @Singleton
 class MapsAPI @Inject constructor(
     @ApplicationContext private val context: Context,

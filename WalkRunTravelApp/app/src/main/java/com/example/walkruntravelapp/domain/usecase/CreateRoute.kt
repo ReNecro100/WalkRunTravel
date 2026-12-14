@@ -5,6 +5,13 @@ import com.example.walkruntravelapp.domain.model.RoutePoint
 import com.example.walkruntravelapp.domain.repository.RouteRepo
 import javax.inject.Inject
 
+/**
+ * Сценарий использования (UseCase) для генерации оптимального маршрута.
+ * Выполняет серию попыток построения трека и выбирает вариант с минимальной
+ * среднеквадратичной ошибкой (MSE) относительно целевой дистанции или времени.
+ *
+ * @property routeRepo Репозиторий построения маршрутов.
+ */
 class CreateRoute @Inject constructor(
     private val routeRepo: RouteRepo
 ) {

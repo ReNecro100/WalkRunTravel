@@ -3,6 +3,10 @@ package com.example.walkruntravelapp.domain.repository
 import com.example.walkruntravelapp.domain.model.RouteModel
 import com.example.walkruntravelapp.domain.model.RoutePoint
 
+/**
+ * Контракт репозитория для генерации, геокодирования, сохранения маршрутов
+ * и получения статистики активности пользователя.
+ */
 interface RouteRepo {
     suspend fun generateRoute(
         type: Int,

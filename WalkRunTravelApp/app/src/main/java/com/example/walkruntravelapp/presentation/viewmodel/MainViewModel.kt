@@ -15,6 +15,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel главного экрана карты.
+ * Управляет состоянием геолокации, стартовой точкой, промежуточными метками,
+ * параметрами генерации маршрута и режимом активного трекинга.
+ */
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val createRoute: CreateRoute,

@@ -7,10 +7,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.os.CancellationSignal
 import com.example.walkruntravelapp.data.di.safeApiCall
+import com.example.walkruntravelapp.data.di.toAppError
 import com.example.walkruntravelapp.data.source.api.forecast.ForecastAPI
 import com.example.walkruntravelapp.data.source.api.forecast.entities.toDomain
 import com.example.walkruntravelapp.data.source.database.local.LocalDao
 import com.example.walkruntravelapp.data.source.database.local.entities.ForecastEntity
+import com.example.walkruntravelapp.domain.model.AppError
 import com.example.walkruntravelapp.domain.model.ForecastModel
 import com.example.walkruntravelapp.domain.model.TheLocationModel
 import com.example.walkruntravelapp.domain.repository.ForecastRepo
@@ -24,6 +26,10 @@ import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * Реализация [ForecastRepo] и [LocationTrackerRepo].
+ * Обеспечивает загрузку прогноза погоды с offline-first кэшированием в локальной БД Room3.
+ */
 class ForecastRepoImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val api: ForecastAPI,
@@ -79,7 +85,8 @@ class ForecastRepoImpl @Inject constructor(
             if (cached != null) {
                 Result.success(cached.toDomain(time))
             } else {
-                networkResult.map { it.toDomain(time) }
+                val error = networkResult.exceptionOrNull()?.toAppError() ?: AppError.NoInternet
+                Result.failure(error)
             }
         }
     }
