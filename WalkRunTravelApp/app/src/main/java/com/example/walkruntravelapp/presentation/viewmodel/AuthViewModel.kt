@@ -2,6 +2,7 @@ package com.example.walkruntravelapp.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.walkruntravelapp.domain.model.AppError
 import com.example.walkruntravelapp.domain.model.UserDataModel
 import com.example.walkruntravelapp.domain.usecase.auth.LogInUseCase
 import com.example.walkruntravelapp.domain.usecase.auth.LogInWithYandexUseCase
@@ -121,12 +122,9 @@ class AuthViewModel @Inject constructor(
                     )
                 }
             }.onFailure { error ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = error.localizedMessage ?: "Ошибка входа"
-                    )
-                }
+                val msg = (error as? AppError)?.userMessage
+                    ?: "Ошибка авторизации. Проверьте данные и подключение к сети."
+                _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
             }
         }
     }
@@ -169,12 +167,9 @@ class AuthViewModel @Inject constructor(
                     )
                 }
             }.onFailure { error ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = error.localizedMessage ?: "Ошибка регистрации"
-                    )
-                }
+                val msg = (error as? AppError)?.userMessage
+                    ?: "Ошибка авторизации. Проверьте данные и подключение к сети."
+                _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
             }
         }
     }
@@ -225,7 +220,9 @@ class AuthViewModel @Inject constructor(
                      }
                  }
                  .onFailure { error ->
-                     android.util.Log.e("RouteStats", "Failed to load stats", error)
+                     val msg = (error as? AppError)?.userMessage
+                         ?: "Ошибка авторизации. Проверьте данные и подключение к сети."
+                     _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
                  }
          }
      }
